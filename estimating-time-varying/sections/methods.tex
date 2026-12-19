@@ -1,0 +1,195 @@
+\section{Methodology}
+\label{sec:methods}
+
+\subsection{Overview of the modelling framework}
+\label{sec:overview}
+
+The methodological pipeline comprises three components. First, the renewal equation provides the epidemiological backbone linking daily incidence, the serial interval distribution and the time-varying reproduction number. Second, an EM algorithm inspired by \citet{nash2023estimating} reconstructs unobserved daily incidence from observed weekly counts, using the renewal equation as a generative model. Third, the Bayesian framework EpiLPS \citep{gressani2022epilps} uses the reconstructed daily series to estimate $\Rt$ with credible intervals.
+
+\subsection{The renewal equation}
+\label{sec:renewal}
+
+The renewal equation expresses daily incidence as a function of past incidence \citep{fraser2007estimating}. Let $I_t$ denote the number of new infections (or symptomatic cases) on day $t$, and let $w_s$ denote the probability mass function of the serial interval at lag $s$ days, with $\sum_{s=1}^{K}w_s=1$, where $K$ is the maximum lag considered. The expected daily incidence under the renewal model is
+\begin{equation}
+  \mu_t = \Rt \sum_{s=1}^{K} I_{t-s}\,w_s ,
+  \label{eq:renewal}
+\end{equation}
+where $\Rt$ is the reproduction number on day $t$. Observed incidence is typically modelled as a Poisson or negative binomial random variable with mean $\mu_t$. Under a Poisson assumption,
+\begin{equation}
+  I_t \mid \Rt, I_{t-K},\dots,I_{t-1} \sim \mathrm{Poisson}(\mu_t).
+  \label{eq:poisson}
+\end{equation}
+The timing of secondary cases is thus governed by the serial interval \citep{wallinga2007generation}.
+
+\subsection{Serial interval distribution}
+\label{sec:si}
+
+In the following, the serial interval is denoted by SI. Its distribution enters the renewal equation~\eqref{eq:renewal} through the weights $w_s$.
+
+\subsubsection{Gamma parameterisation}
+
+We parameterise the serial interval with a Gamma distribution with shape $\alpha$ and scale $\beta$:
+\begin{equation}
+  f(s;\alpha,\beta)=\frac{1}{\Gamma(\alpha)\beta^{\alpha}}\,s^{\alpha-1}e^{-s/\beta},\qquad s>0.
+  \label{eq:gamma}
+\end{equation}
+Given a desired mean $\muSI$ and standard deviation $\sdSI$, the parameters are
+\begin{equation}
+  \alpha=\left(\frac{\muSI}{\sdSI}\right)^{2},\qquad \beta=\frac{\sdSI^{2}}{\muSI}.
+  \label{eq:shapescale}
+\end{equation}
+
+For use in the renewal equation and the EM reconstruction, the continuous distribution is first converted into unnormalised daily probabilities $p_s$ over integer lags $s=1,\dots,K$. The truncation point $K$ is chosen before renormalisation so that almost all serial interval mass is retained:
+\begin{equation}
+  \sum_{s=1}^{K}p_s\ge 1-\delta,
+  \label{eq:truncation}
+\end{equation}
+where $\delta$ is a small tolerance. In the analyses below, $K$ was chosen so that at least 99\% of the mass was retained. The probabilities are then renormalised over the retained support,
+\begin{equation}
+  w_s=\frac{p_s}{\sum_{j=1}^{K}p_j},\qquad s=1,\dots,K,
+  \label{eq:renorm}
+\end{equation}
+so that $\sum_{s=1}^{K}w_s=1$ after truncation.
+
+\subsubsection{Disease-specific parameterisation}
+
+\emph{COVID-19.} The serial interval was given a mean $\muSI=5.0$ days and a standard deviation $\sdSI=3.2$ days, yielding shape $\alpha\approx2.441$ and scale $\beta\approx2.048$. This mean is close to the 5.2 days reported for the original and Alpha variants, but longer than the pooled Omicron mean of 3.2 days (range across studies 2.1--4.8) \citep{madewell2023rapid}; shorter intervals for Omicron than for Delta were also found in the Netherlands \citep{backer2022shorter}. A sensitivity analysis over shorter and longer serial intervals was therefore also performed. The distribution is truncated at $K=20$ days.
+
+\emph{Influenza-like illness.} For ILI, the serial interval has mean $\muSI=2.8$ days and standard deviation $\sdSI=1.3$ days, yielding $\alpha\approx4.639$ and $\beta\approx0.604$. The mean equals the estimate for pandemic influenza A(H1N1)pdm09 in a systematic review, which reported 2.2 days for influenza A(H3N2) \citep{vink2014serial}. By contrast, a household study found a longer mean of 3.6 days, with a standard deviation of 1.6 days \citep{cowling2009estimation}. The standard deviation of 1.3 days is an assumption, and alternative values are examined in the sensitivity analysis. The distribution is truncated at $K=15$ days.
+
+\subsubsection{Alternative serial intervals}
+
+To assess the robustness of $\Rt$ estimates to the choice of serial interval, we compared the baseline with a shorter and a longer alternative for each disease. For COVID-19, these were $(\muSI,\sdSI)=(4.0,2.4)$ and $(6.0,4.0)$ days. For ILI, they were $(2.0,0.9)$ and $(3.6,1.7)$ days.
+
+\subsection{EM algorithm for daily reconstruction}
+\label{sec:em}
+
+\subsubsection{Problem formulation}
+
+Suppose we observe weekly counts $C_w$ for weeks $w=1,\dots,W$, each consisting of $D=7$ days. The unobserved daily incidence is $I_t$ for days $t=1,\dots,T$, with $T=7W$. Daily and weekly counts are related by the deterministic aggregation constraint
+\begin{equation}
+  C_w=\sum_{t\in\mathcal{W}_w} I_t,
+  \label{eq:aggregation}
+\end{equation}
+where $\mathcal{W}_w=\{7(w-1)+1,\,7(w-1)+2,\dots,7w\}$ is the index set of days in week $w$.
+
+The reconstruction problem is to estimate $\{I_t\}_{t=1}^{T}$ given the weekly counts $\{C_w\}_{w=1}^{W}$ and the serial interval distribution $\{w_s\}_{s=1}^{K}$. The challenge is that constraint~\eqref{eq:aggregation} is many-to-one: many daily series are consistent with the same weekly totals. Consequently, the original daily curve is not identifiable from weekly counts alone. To address this, we select one plausible curve by requiring consistency with the renewal equation~\eqref{eq:renewal}, which links daily incidence across time.
+
+\subsubsection{Iterative scheme}
+
+EM algorithms address estimation from incomplete data \citep{dempster1977maximum}. Inspired by \citet{nash2023estimating}, our algorithm alternates between an expectation step (E-step), in which expected daily intensities are computed given the current estimate, and a maximisation step (M-step), in which daily incidence is updated to satisfy the aggregation constraint while reflecting the implied dynamics.
+
+\emph{Initialisation.} Each weekly count is distributed uniformly across its constituent days:
+\begin{equation}
+  I_t^{(0)}=\frac{C_w}{7},\qquad t\in\mathcal{W}_w .
+  \label{eq:init}
+\end{equation}
+This respects the aggregation constraint but assumes no within-week heterogeneity.
+
+\emph{E-step: compute expected intensities.} At iteration $k$, given the current daily estimates $\{I_t^{(k)}\}$, the expected intensity for each day $t\ge K+1$ is computed from the renewal equation with a reference reproduction number $R_{\mathrm{ref}}$ (typically $R_{\mathrm{ref}}=1$ as a neutral reference):
+\begin{equation}
+  \mu_t^{(k)}=R_{\mathrm{ref}}\sum_{s=1}^{K}I_{t-s}^{(k)}w_s .
+  \label{eq:estep}
+\end{equation}
+For days $t\le K$, where insufficient prior history is available, $\mu_t^{(k)}$ is set to a small positive constant to avoid division by zero in the M-step. The intensities are clipped at a small positive value $\epsilon$ (here $\epsilon=10^{-8}$) for numerical stability:
+\begin{equation}
+  \mu_t^{(k)}\leftarrow\max\bigl(\mu_t^{(k)},\epsilon\bigr).
+  \label{eq:clip}
+\end{equation}
+
+\emph{M-step: redistribute weekly counts.} The weekly count $C_w$ is redistributed across the days of week $w$ in proportion to the expected intensities:
+\begin{equation}
+  I_t^{(k+1)}=C_w\,\frac{\mu_t^{(k)}}{\sum_{t'\in\mathcal{W}_w}\mu_{t'}^{(k)}},\qquad t\in\mathcal{W}_w .
+  \label{eq:mstep}
+\end{equation}
+This update has two important properties. First, it exactly preserves the weekly totals: $\sum_{t\in\mathcal{W}_w}I_t^{(k+1)}=C_w$ for all $w$. Second, the distribution of cases within each week reflects the relative magnitudes of the expected intensities, which depend on the prior daily history through the renewal equation.
+
+\emph{Stopping rule.} A fixed number of 200 iterations was used for every series, without early stopping. Alternatively, the algorithm could be stopped when the relative change in reconstructed daily incidence falls below a pre-specified tolerance,
+\begin{equation}
+  \frac{\lVert \mathbf{I}^{(k+1)}-\mathbf{I}^{(k)}\rVert_1}{\lVert \mathbf{I}^{(k)}\rVert_1}<\tau,
+  \label{eq:convergence}
+\end{equation}
+where $\lVert\cdot\rVert_1$ is the $L_1$ norm, the sum of the absolute values of the vector components, and $\tau$ is a small threshold, for example $10^{-6}$.
+
+\emph{Behaviour at the start of a series.} Because $R_{\mathrm{ref}}$ cancels in~\eqref{eq:mstep}, apart from the numerical floor $\epsilon$, the within-week profile is determined by the serial interval and the weekly counts, and no $\Rt$ is estimated during reconstruction. This is the main difference from \citet{nash2023estimating}, who re-estimate a reproduction number for each aggregation window at every iteration and derive the daily profile from the corresponding growth rate. Weeks lying entirely within the first $K$ days keep the uniform allocation~\eqref{eq:init}. In the week containing day $K+1$, practically all cases are assigned to the days after $K$, which can produce an isolated spike. Estimates for this initial period should not be interpreted.
+
+\subsubsection{Handling data gaps}
+\label{sec:gaps}
+
+Surveillance series often contain gaps, across which the renewal equation should not be applied. Therefore, we partition each series into contiguous segments, reconstruct each segment independently and leave the gaps blank.
+
+\subsubsection{Alternative approach: composite link models}
+\label{sec:clm}
+
+An alternative way to formulate the weekly-to-daily reconstruction problem is through a composite link model (CLM) or penalised composite link model (PCLM). In such models, the observed aggregated counts are viewed as indirect observations of an unobserved fine-scale intensity. Let $\boldsymbol{\lambda}=(\lambda_1,\dots,\lambda_T)^{\top}$ denote the latent expected daily incidence and let $\mathbf{A}$ be an aggregation matrix that maps days to weeks. The expected weekly counts are then
+\begin{equation}
+  \boldsymbol{\eta}=\mathbf{A}\boldsymbol{\lambda},
+  \label{eq:clm}
+\end{equation}
+with $C_w$ commonly modelled as Poisson or negative binomial with mean $\eta_w$. Because this inverse problem is ill-posed, smoothness penalties are usually imposed on $\boldsymbol{\lambda}$ or on its log-scale representation \citep{eilers2007ill,rizzi2015efficient}. The approach has been applied to disease incidence aggregated in space and time \citep{lee2022modeling}.
+
+Related ideas have been used to study misreporting and reporting delays in the estimation of reproduction numbers \citep{azmon2014estimation,gressani2023approximate}. It should be noted that a PCLM disaggregates the counts by imposing smoothness, whereas the EM approach imposes an epidemiological mechanism. In this study, we chose the latter because it uses the same renewal equation as EpiLPS.
+
+\subsection{EpiLPS framework for \texorpdfstring{$\Rt$}{Rt} estimation}
+\label{sec:epilps}
+
+EpiLPS (Epidemiological modelling with Laplacian-P-splines) takes the reconstructed daily incidence as input. We summarise its main components; full details are given by \citet{gressani2022epilps}.
+
+\subsubsection{Negative binomial observation model}
+
+The daily count $I_t$ follows a negative binomial distribution, which accounts for overdispersion:
+\begin{equation}
+  I_t\mid\mu_t,\rho\sim\mathrm{NegBin}(\mu_t,\rho),
+  \label{eq:negbin}
+\end{equation}
+where $\mu_t$ is the mean incidence on day $t$ and $\rho$ is an overdispersion parameter. The renewal equation links the mean incidence to past incidence through the total infectiousness
+\begin{equation}
+  \Lambda_t=\sum_{s=1}^{K}I_{t-s}w_s ,
+  \label{eq:lambda}
+\end{equation}
+and the reproduction number is
+\begin{equation}
+  \Rt=\frac{\mu_t}{\Lambda_t}.
+  \label{eq:rtdef}
+\end{equation}
+
+\subsubsection{B-spline representation of the log mean}
+
+Smooth temporal evolution is introduced by modelling the logarithm of the negative binomial mean as a linear combination of cubic B-spline basis functions:
+\begin{equation}
+  \log(\mu_t)=\sum_{k=1}^{K_{\mathrm{sp}}}\theta_k B_k(t),
+  \label{eq:spline}
+\end{equation}
+where $B_k(t)$ is the $k$th cubic B-spline basis function evaluated at time $t$, $\theta_k$ is the corresponding coefficient and $K_{\mathrm{sp}}$ is the number of basis functions. The B-spline model is thus placed on the log mean $\log(\mu_t)$ of the negative binomial distribution rather than directly on $\log\Rt$. The reproduction number then follows from Equation~\eqref{eq:rtdef}.
+
+\subsubsection{Gaussian prior on the B-spline coefficients}
+
+Let $\boldsymbol{\theta}=(\theta_1,\dots,\theta_{K_{\mathrm{sp}}})^{\top}$ denote the vector of B-spline coefficients. To avoid overfitting and obtain a smooth epidemic trajectory, EpiLPS assigns a Gaussian prior to $\boldsymbol{\theta}$, constructed from a discrete difference penalty on neighbouring coefficients:
+\begin{equation}
+  \boldsymbol{\theta}\mid\lambda\sim\mathcal{N}\bigl(\mathbf{0},(\lambda\mathbf{P})^{-1}\bigr),
+  \label{eq:prior}
+\end{equation}
+where $\mathbf{P}$ is a precision matrix constructed from these differences and $\lambda>0$ is the smoothing parameter. Larger values of $\lambda$ produce smoother trajectories, whereas smaller values allow more local variation.
+
+The original P-spline idea was introduced by \citet{eilers1996flexible} in a non-Bayesian setting, through a discrete difference penalty on adjacent B-spline coefficients. \citet{lang2004bayesian} translated this roughness penalty into a Bayesian setting, where it gives rise to a Gaussian prior on the coefficient vector. The smoothing mechanism in EpiLPS should therefore be understood as a prior distribution on $\boldsymbol{\theta}$ rather than simply as a deterministic penalty.
+
+\subsubsection{Posterior inference}
+\label{sec:posterior}
+
+The posterior distribution combines the negative binomial likelihood with the Gaussian prior on the B-spline coefficients and the prior on the smoothing parameter. Posterior inference is performed with Markov chain Monte Carlo (MCMC) methods, in particular the Metropolis-adjusted Langevin algorithm (MALA) \citep{roberts1996exponential} for efficient posterior sampling; see \citet{gressani2022epilps} for details. Posterior samples of $\mu_t$ are transformed into posterior samples of $\Rt$ with Equation~\eqref{eq:rtdef}, which yields a point estimate and a 95\% credible interval for each day. In the simulation study, we used 5000 iterations, of which the first 2000 were discarded.
+
+\subsubsection{Interpretation of uncertainty}
+\label{sec:uncertainty}
+
+The credible intervals are conditional on the input series, the serial interval and the model. Because our input is itself reconstructed, they do not include uncertainty from the reconstruction, the serial interval, underreporting or changes in participation, and may therefore appear narrow.
+
+\subsection{Software implementation}
+\label{sec:software}
+
+All analyses were implemented in R \citep{rcoreteam2024}. The EpiLPS analyses were performed with the \texttt{EpiLPS} package \citep{gressani2021software}, which implements the methodology of \citet{gressani2022epilps}. The principal packages were:
+\begin{itemize}
+  \item \texttt{EpiLPS}, for Bayesian $\Rt$ estimation;
+  \item \texttt{ggplot2} and \texttt{patchwork}, for data visualisation;
+  \item \texttt{dplyr}, \texttt{tidyr} and \texttt{readr}, for data manipulation.
+\end{itemize}
+\texttt{EpiEstim} was used for the benchmark analyses. The reconstruction was implemented specifically for this study.

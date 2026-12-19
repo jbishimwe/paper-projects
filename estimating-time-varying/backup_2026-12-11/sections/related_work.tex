@@ -1,0 +1,39 @@
+\section{Related work}
+\label{sec:related}
+
+\subsection{Estimation of the time-varying reproduction number}
+\label{sec:relrt}
+
+Methods for estimating $\Rt$ from case counts differ mainly in how they relate cases to one another and in how they smooth over time. \citet{wallinga2004different} introduced a likelihood-based procedure that infers effective reproduction numbers from an epidemic curve, and \citet{wallinga2007generation} showed how the shape of the generation interval distribution determines the relationship between the epidemic growth rate and the reproduction number. Building on the renewal equation \citep{fraser2007estimating}, \citet{cori2013new} developed EpiEstim, which estimates $\Rt$ in sliding time windows. \citet{thompson2019improved} extended this approach to incorporate up-to-date serial interval data and to separate local from imported cases.
+
+Later methods replaced the sliding window with other forms of smoothing. EpiFilter \citep{parag2021improved} treats $\Rt$ as a hidden Markov process and was designed to remain stable when incidence is low. EpiLPS \citep{gressani2022epilps} combines Bayesian P-splines \citep{eilers1996flexible,lang2004bayesian} with a negative binomial model for incidence. The same Laplacian-P-spline approach has been extended to underreporting and reporting delays \citep{gressani2023approximate} and to nowcasting of cases \citep{sumalinab2025bayesian} and of the reproduction number \citep{sumalinab2024efficient}. Other approaches model latent infections explicitly, through semi-mechanistic Bayesian models \citep{flaxman2020estimating,bhatt2023semi} or by accounting for delays between infection and observation \citep{abbott2020estimating,huisman2022estimation}.
+
+Estimates depend on these choices. \citet{gostic2020practical} reviewed the practical difficulties of estimating $\Rt$. In a comparison of eight approaches applied to COVID-19 in Germany, \citet{brockhaus2023why} found that disagreement between published estimates can be substantial. \citet{steyn2025robust} showed that choosing the smoothing parameters of EpiEstim and EpiFilter from the data is crucial for accurate quantification of uncertainty. In a scoping review of EpiEstim applications, \citet{nash2022realtime} identified the quality of the incidence data among the main issues for real-time use.
+
+\subsection{Temporally aggregated incidence}
+\label{sec:relagg}
+
+Temporal aggregation is a problem for these methods when the reporting interval is longer than the timescale of transmission \citep{nash2023estimating,ogigittins2024simulation}. Two strategies have been proposed.
+
+The first is to reconstruct daily incidence and then apply a standard estimator. \citet{nash2023estimating} combined an EM algorithm with the renewal equation and implemented the method in the EpiEstim package. Their algorithm alternates between estimating a reproduction number for each aggregation window and reconstructing daily incidence from the corresponding growth rate, subject to the observed totals. In simulations and in applications to influenza and COVID-19, $\Rt$ was well recovered from weekly data, and in the presence of weekend effects reconstructed data gave more accurate estimates than reported daily data. Reconstructed incidence has since been used for forecasting COVID-19 cases in the United States, where it performed as well as true daily incidence \citep{nash2026forecasting}.
+
+The second strategy is to estimate $\Rt$ from the aggregated data within a single model. \citet{ogigittins2024simulation} used approximate Bayesian computation to estimate $\Rt$ from weekly counts and applied the method to influenza in Wales. They later extended it to underreported data and showed that ignoring stochastic underreporting can make estimates inappropriately precise \citep{ogigittins2025simulation}. \citet{conway2024joint} proposed a model for the joint estimation of the effective reproduction number and daily incidence from incomplete and aggregated data. \citet{challen2025instantaneous} derived $\Rt$ from modelled incidence, including incidence modelled from weekly counts, while propagating its uncertainty. Aggregation may also be deliberate: \citet{ogigittins2026robust} found that estimating $\Rt$ from weekly totals can be preferable to using daily data affected by weekend reporting.
+
+\subsection{Reconstruction of latent incidence}
+\label{sec:rellatent}
+
+Recovering a fine-scale series from coarse or indirect observations is a longer-standing problem. The EM algorithm \citep{dempster1977maximum} was introduced for incomplete data, with grouped data among its examples. \citet{becker1991method} used a smoothed EM algorithm to estimate past HIV infections from AIDS data, and \citet{goldstein2009reconstructing} reconstructed influenza incidence from daily mortality by deconvolution.
+
+In the statistical literature, \citet{eilers2007ill} formulated such inverse problems through the penalised composite link model. \citet{rizzi2015efficient} used it to ungroup coarsely binned data, assuming only that the underlying distribution is smooth, and \citet{lee2022modeling} applied it to disease incidence aggregated in both space and time. These methods do not use a transmission model, whereas renewal-based reconstruction does.
+
+\subsection{Participatory surveillance}
+\label{sec:relpart}
+
+Participatory systems collect symptom reports directly from volunteers, and therefore capture people who do not seek medical care. Influenzanet has monitored ILI in European countries since 2003 \citep{paolotti2014web,koppeschaar2017influenzanet}, and its ILI time series were coherent with those of the European Influenza Surveillance Network over ten years \citep{vannoort2015ten}. Data from Influenzanet platforms in six countries have also been used to study healthcare-seeking behaviour during the COVID-19 pandemic \citep{mazzoli2025healthcare}.
+
+A limitation of symptom reports is that they do not identify the pathogen. In the Netherlands, a platform also named Infectieradar has been extended with self-swabbing and laboratory testing \citep{smit2025flexible}, and its weekly reports have been combined with virological data to attribute respiratory illness to influenza virus or SARS-CoV-2 \citep{mcdonald2024statistical}.
+
+\subsection{Position of this study}
+\label{sec:position}
+
+This study follows the first strategy: daily incidence is reconstructed and then passed to a daily estimator. It is closest to \citet{nash2023estimating} and differs in three respects. The reconstruction is simpler, because transmission is held constant rather than re-estimated for each week. The reconstructed series is analysed with EpiLPS, which smooths over the whole series, and the result is compared with EpiEstim. The approach is applied to weekly participatory surveillance data from Belgium, which contain long reporting gaps.

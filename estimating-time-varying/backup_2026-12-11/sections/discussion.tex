@@ -1,0 +1,59 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Summary of findings}
+\label{sec:summary}
+
+We investigated a practical problem in infectious disease surveillance: how to estimate the time-varying reproduction number $\Rt$ when the available data are temporally aggregated. The motivating application was the Belgian Infectieradar platform, for which the data were available as weekly COVID-19 and ILI time series. Since renewal equation methods such as EpiLPS require daily incidence as input, we combined two steps: reconstruction of daily incidence from weekly totals with a renewal-based EM algorithm, and Bayesian estimation of $\Rt$ from the reconstructed incidence with EpiLPS.
+
+The simulation study showed that the EM reconstruction preserved the totals of complete weeks exactly and recovered plausible daily epidemic curves under several known reproduction number patterns. The EpiLPS estimates based on reconstructed incidence followed the main course of those obtained from the true simulated incidence, with artefacts in the initial period and during rapid change. In the application, the method produced interpretable $\Rt$ trajectories for both diseases, with COVID-19 showing repeated fluctuations around $\Rt=1$ and ILI showing more seasonal behaviour.
+
+\subsection{Main contributions}
+\label{sec:contributions}
+
+The main contribution is not a completely new $\Rt$ estimator, but the integration and evaluation of an analysis pipeline for a realistic surveillance setting in which the analyst has weekly counts but needs daily incidence for renewal equation modelling. The study contributes in four ways. First, it gives a clear implementation of the weekly-to-daily EM reconstruction algorithm. Second, it evaluates the reconstruction and estimation pipeline through simulation for pathogens with different serial intervals. Third, it applies the pipeline to real Infectieradar COVID-19 and ILI data. Fourth, it discusses the interpretation and limitations of $\Rt$ estimates obtained after temporal disaggregation.
+
+\subsection{Comparison with previous work}
+\label{sec:compprev}
+
+Our simulation results agree with those of \citet{nash2023estimating} in that the main course of $\Rt$ can be recovered from weekly counts. They found that $\Rt$ was well estimated in all their scenarios, whereas we observed spurious oscillations when transmission changed quickly. One possible explanation is that our reconstruction holds transmission constant, so that changes in $\Rt$ appear as jumps between weeks, while their algorithm re-estimates the reproduction number for each week. We did not compare the two reconstructions directly.
+
+Approaches that estimate $\Rt$ and daily incidence within one model \citep{ogigittins2024simulation,conway2024joint}, or that carry the uncertainty of modelled incidence into $\Rt$ \citep{challen2025instantaneous}, address a weakness of two-step methods such as ours, in which the reconstruction is treated as known. The finding that ignoring underreporting leads to inappropriately precise estimates \citep{ogigittins2025simulation} is also relevant to the narrow intervals in our application.
+
+\subsection{Epidemiological interpretation}
+\label{sec:interpretation}
+
+The estimated COVID-19 $\Rt$ trajectories mostly fluctuate close to 1. This is epidemiologically reasonable for a surveillance period after the initial pandemic emergency, when transmission was shaped by a mixture of immunity, behavioural adaptation, seasonal effects and variant replacement. Short periods above 1 indicate renewed growth, whereas periods below 1 indicate declining incidence. The ILI results show a more seasonal pattern, consistent with the known behaviour of influenza-like illness in temperate settings. The shorter serial interval for ILI also implies that the same change in incidence translates into a different, generally smaller, departure of $\Rt$ from 1, as the sensitivity analyses illustrate.
+
+The most important result is not only whether $\Rt$ is above or below 1 on a particular day, but whether the estimated trajectory is consistent with the observed incidence pattern and with known respiratory disease dynamics. For COVID-19, repeated crossings of 1 are compatible with recurrent waves driven by changing immunity, behaviour and variant circulation. For ILI, the seasonal pattern is compatible with winter increases in respiratory virus activity and lower transmission outside the main season. The estimates therefore provide useful signals for surveillance, but they should be read together with incidence levels, participation patterns and the assumptions used for reconstruction.
+
+The comparison between COVID-19 and ILI should nevertheless be interpreted cautiously. ILI is a syndrome rather than a single pathogen \citep{mcdonald2024statistical}, while COVID-19 has variant-specific serial intervals and immune escape dynamics. The Infectieradar data also depend on voluntary participation and self-reporting, so changes in participation, testing behaviour and healthcare-seeking behaviour may affect the observed case counts independently of true transmission. Changes in testing practice are known to bias estimates of $\Rt$ from reported cases \citep{pitzer2021impact}.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+Several limitations should be emphasised. First, weekly aggregation leads to irreversible information loss. The true daily ordering of symptom onsets within each week cannot be identified from weekly totals alone. The EM algorithm provides a plausible reconstruction under renewal equation assumptions, but it cannot recover daily information that is no longer present in the observed data.
+
+Second, the credible intervals shown for $\Rt$ are conditional on the reconstructed daily incidence and the assumed serial interval. They do not fully propagate uncertainty from the reconstruction step, underreporting, symptom onset errors, changing participation or model choice. Differences between $\Rt$ methods can themselves be substantial \citep{brockhaus2023why}, and the choice of smoothing affects the estimated uncertainty \citep{steyn2025robust}. This is one reason why some intervals may appear relatively narrow in the application.
+
+Third, the segmented analysis avoids connecting incidence across long surveillance gaps, but it introduces boundary effects at the start of each segment. Elevated $\Rt$ estimates near segment starts are therefore not necessarily epidemiological signals; they may partly reflect limited prior incidence history, initialisation of the EM algorithm and edge behaviour of the spline smoother.
+
+Fourth, the serial interval distributions were fixed on the basis of literature values and assumptions, with two alternatives per disease. In reality, the serial interval can vary over time, by variant, by population behaviour and, for ILI, by pathogen composition; for COVID-19 in mainland China, the mean shortened from 7.8 to 2.6 days within a month as interventions were introduced \citep{ali2020serial}. Uncertainty in the serial interval also carries over to the reproduction number \citep{challen2022meta}. The sensitivity analyses showed that the qualitative timing of growth and decline was robust, but that the magnitude of $\Rt$ excursions depends on the serial interval assumption. In particular, our COVID-19 baseline of 5.0 days is longer than the pooled Omicron estimate of 3.2 days \citep{madewell2023rapid}, which also lies below the shortest interval we examined (4.0 days). Since shorter intervals moved $\Rt$ closer to 1, our estimates probably overstate the size of COVID-19 excursions during Omicron circulation.
+
+Finally, the simulations generated data from the same renewal model and serial interval as used in the analysis, and did not include reporting errors. They probably give an optimistic picture of performance.
+
+\subsection{Alternative methods and future research}
+\label{sec:future}
+
+A first step would be a direct comparison with the EM algorithm of \citet{nash2023estimating}, which is available in the EpiEstim package, and with the simulation-based method of \citet{ogigittins2024simulation}. A natural extension is to compare the renewal-based EM reconstruction with composite link models or penalised composite link models (Section~\ref{sec:clm}). These methods formulate the aggregated counts as indirect observations of a latent daily intensity and use smoothness penalties to regularise the inverse problem. They may provide a useful benchmark because they address temporal aggregation directly, although they do not automatically impose the epidemiological renewal structure of the EM approach used here.
+
+Future work could also propagate reconstruction uncertainty into the $\Rt$ estimation step, for example by generating multiple plausible daily reconstructions and applying EpiLPS to each, or by adopting an estimator that accepts uncertain incidence \citep{challen2025instantaneous}. Extensions of the Laplacian-P-spline approach to misreported data \citep{gressani2023approximate} offer a further route. Another extension would be to use the original daily symptom onset information, if access is possible, and to compare three analyses directly: observed daily data, weekly data reconstructed by EM, and weekly data reconstructed by alternative statistical disaggregation methods. This would provide a stronger empirical assessment of how much information is lost through weekly aggregation.
+
+Finally, future analyses could incorporate participation denominators, age groups, testing behaviour or vaccination status, if available. This would help distinguish changes in true transmission from changes in reporting or participation.
+
+\subsection{Ethical considerations, societal relevance and stakeholders}
+\label{sec:ethics}
+
+This study uses infectious disease surveillance data collected from participants in a public health monitoring platform. Even when data are aggregated or pseudonymised, responsible handling is important because the underlying information concerns human health. The analysis should therefore be interpreted and communicated in a way that avoids overstating certainty, especially when reconstructed daily curves are used instead of directly observed daily incidence.
+
+The societal relevance of the work lies in improving the use of surveillance systems for timely epidemic monitoring. Reliable estimation of $\Rt$ can help public health stakeholders understand whether transmission is increasing or decreasing and can support evidence-based decisions. The relevant stakeholders include Infectieradar participants, epidemiologists, public health institutes, policymakers, healthcare professionals and the wider public. For these stakeholders, transparency about data aggregation, reconstruction assumptions and uncertainty is essential.

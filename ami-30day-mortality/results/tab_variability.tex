@@ -1,0 +1,16 @@
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{70/30 splits, 95\% range} & & \\
+\cmidrule(lr){2-3}
+Model & AUC & Calibration slope & MAPE & MAPE, 95th percentile \\
+\midrule
+Logistic regression & 0.546--0.829 & 0.14--1.03 & 0.031 & 0.109 \\
+Ridge & 0.616--0.849 & 0.41--2.35 & 0.024 & 0.073 \\
+LASSO & 0.641--0.848 & 0.37--2.14 & 0.027 & 0.076 \\
+LDA & 0.586--0.833 & 0.17--0.97 & 0.034 & 0.141 \\
+Naive Bayes & 0.657--0.873 & 0.18--0.66 & 0.031 & 0.131 \\
+$k$-nearest neighbours & 0.481--0.781 & $-$0.00--0.45 & 0.069 & 0.494 \\
+Random forest & 0.645--0.874 & 0.34--1.55 & 0.032 & 0.169 \\
+Gradient boosting & 0.642--0.891 & 0.50--1.94 & 0.038 & 0.155 \\
+\bottomrule
+\end{tabular}

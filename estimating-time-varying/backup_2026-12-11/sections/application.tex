@@ -1,0 +1,176 @@
+\section{Application to Infectieradar data}
+\label{sec:application}
+
+\subsection{Data description}
+\label{sec:data}
+
+The data consist of weekly aggregated case counts for COVID-19 and ILI from the Infectieradar online surveillance platform. Although participants can in principle register symptom onset at a daily level, the files used here were provided as weekly time series. The analysis therefore focuses on the practically relevant problem of reconstructing daily incidence from weekly aggregates before estimating $\Rt$. Two files were provided, one for COVID-19 (\texttt{COV\_TS.csv}) and one for ILI (\texttt{ILI\_TS.csv}), each containing the following columns:
+\begin{itemize}
+  \item \emph{Season}: a code indicating the surveillance season (e.g.\ 20212022 for the season starting in 2021 and ending in 2022);
+  \item \emph{Week}: the epidemiological week within the data set, indexed sequentially;
+  \item \emph{N}: the number of participants reporting in the week (denominator);
+  \item \emph{Cases}: the number of confirmed cases reported in the week (numerator for the disease-specific outcome).
+\end{itemize}
+The data span multiple surveillance seasons from 2021 onward. For COVID-19, they cover a period during which the dominant variant transitioned from Delta to various Omicron sublineages. For ILI, they span both within-season activity peaks and the typical low-activity periods between seasons.
+
+\subsection{Data preprocessing and segmentation}
+\label{sec:segmentation}
+
+Participatory surveillance data characteristically contain gaps and inactive periods, particularly between successive surveillance seasons. To handle these gaps in a principled manner, we adopted the segmented reconstruction of Section~\ref{sec:gaps}. After visual inspection of the time series, the data were partitioned into contiguous segments of active surveillance, separated by zero-filled or excluded gaps. Three segments were identified for each disease (Table~\ref{tab:segments}), with 17 gap weeks for COVID-19 and 24 for ILI.
+
+\begin{table}[tbp]
+\centering
+\caption{Contiguous segments of active surveillance, by week number within the data set.}
+\label{tab:segments}
+\begin{tabular}{lccc}
+\toprule
+Segment & Weeks & No.\ of weeks & No.\ of days\\
+\midrule
+\multicolumn{4}{l}{\emph{COVID-19} (17 gap weeks)}\\
+1 & 1--107 & 107 & 749\\
+2 & 117--159 & 43 & 301\\
+3 & 168--239 & 72 & 504\\
+\addlinespace
+\multicolumn{4}{l}{\emph{ILI} (24 gap weeks)}\\
+1 & 1--102 & 102 & 714\\
+2 & 118--159 & 42 & 294\\
+3 & 169--239 & 71 & 497\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Within each segment, the EM algorithm was applied independently. The daily series for the full time frame was then assembled by concatenation, with gap periods left blank in subsequent visualisations and analyses to avoid spurious dynamics across discontinuities. This segmentation is epidemiologically important: applying a renewal equation across a long inactive gap would artificially connect incidence before and after the gap and could create misleading $\Rt$ estimates at segment boundaries.
+
+The starting date for the daily reconstruction was aligned with the start of the corresponding surveillance season, allowing the daily series to be plotted on a calendar-time axis. Because the reconstruction is based on weekly totals, all within-week daily patterns shown below should be interpreted as model-based reconstructions, not as directly observed daily incidence.
+
+\authorquery{The calendar axes of Figs.~\ref{fig:coviddaily}--\ref{fig:covidsens} and~\ref{fig:ilidaily}--\ref{fig:comparison} need checking. Starting 239 weeks in January 2022 ends around 1 August 2026, after the analysis was completed (June 2026). Dates in the text below are as printed on the current axes, and will need updating.}
+
+\subsection{COVID-19}
+\label{sec:covid}
+
+\subsubsection{Weekly observed incidence}
+
+Figure~\ref{fig:covidweekly} displays the weekly COVID-19 case counts from Infectieradar. The data exhibit a clear bimodal pattern within the displayed week range. The first peak occurs in the early weeks, with counts of about 480 cases at week 1, remaining elevated through the first 15 weeks (range about 275--480). A pronounced trough is observed around weeks 29--36, where weekly cases fall to their lowest values (about 75--100). A strong rebound follows from week 38 onward, with weekly counts rising rapidly to about 430 and reaching a maximum of about 485 cases at week 42. Counts remain elevated thereafter, in the range of about 350--470. This pattern is consistent with the multi-wave dynamics of COVID-19 during the Omicron-dominated era.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{covid_weekly}
+\caption{Weekly observed incidence of COVID-19 from Infectieradar. The horizontal axis represents the epidemiological week index and bars indicate the number of reported weekly cases. Counts peak near week 1 (about 480 cases) and in weeks 38--52 (about 350--485 cases), separated by a low-incidence trough around weeks 29--36.}
+\label{fig:covidweekly}
+\end{figure*}
+
+\authorquery{Figs.~\ref{fig:covidweekly} and~\ref{fig:iliweekly} show 52 weeks, whereas the series has 239, and their totals match the whole series. They appear to be sums by week number over all seasons rather than one time series. If so, change the captions, and interpret the bimodal pattern as seasonality rather than successive waves.}
+
+\subsubsection{Reconstructed daily incidence}
+
+The EM algorithm was applied to each of the three segments with the COVID-19 serial interval ($\muSI=5.0$ days, $\sdSI=3.2$ days). Figure~\ref{fig:coviddaily} shows the reconstructed daily incidence on a calendar-time axis. Three distinct segments are visible, corresponding to the contiguous reporting periods of Table~\ref{tab:segments}. Within each segment, the reconstructed series exhibits the within-week patterns implied by the renewal dynamics. The highest daily value occurs near the start of segment 1 (early 2022), at approximately 55 cases, with most daily values between 5 and 20 cases throughout the segment. Segments 2 and 3 show similar patterns, with peak daily values of about 28--32 cases and most days in the range of 5--15 cases. The isolated spikes near segment starts are consistent with the behaviour of the algorithm around day $K+1$ (Section~\ref{sec:em}) and should not be read as outbreaks. The visible discontinuities between segments reflect the gap periods in the underlying weekly surveillance, which were left blank rather than imputed to avoid spurious dynamics across reporting boundaries.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{covid_daily_reconstructed}
+\caption{Reconstructed daily incidence of COVID-19, obtained by applying the EM algorithm separately to each contiguous data segment. Three segments are visible, separated by gap periods that are left blank. Peak daily values reach about 55 cases in segment 1, with most days in the range of 5--20 cases across all segments.}
+\label{fig:coviddaily}
+\end{figure*}
+
+\subsubsection{Time-varying reproduction number}
+
+EpiLPS was applied to the reconstructed daily COVID-19 incidence with the same serial interval as used in the reconstruction. A burn-in period of $K+7=27$ days was excluded from interpretation to allow the reconstruction and the spline smoother to stabilise. Figure~\ref{fig:covidrt} shows the estimated $\Rt$ trajectory with its 95\% credible interval, with the three segments distinguished by colour and labelled Periods 1 to 3.
+
+The estimated $\Rt$ oscillates around the threshold value of 1, with values largely confined to the range 0.90--1.10 across all three periods. In Period 1, the trajectory begins near $\Rt\approx1.03$, declines to a local minimum of about 0.92 around June 2022, recovers to a local maximum of about 1.07 around October 2022, and then oscillates, with a secondary peak of about 1.03 in spring 2023, before reaching a deeper trough of about 0.90 in December 2023. Period 2 begins at an elevated value (about 1.08), declines steadily through mid-2024 to a local minimum of about 0.98, briefly recovers to about 1.01, and then drops to about 0.90 shortly before the end of the segment. Period 3 starts at about 1.09, settles into a region near unity with mild oscillations (about 0.97--1.04), and ends with a slight upward excursion (about 1.02) at the close of the observation window.
+
+The credible intervals are tight throughout periods of substantial incidence and widen during transitions and at some segment boundaries, reflecting the reduced statistical information available when case counts are limited \citep{parag2021improved} or when the spline smoother is close to the data boundaries. The relatively limited uncertainty should be interpreted carefully: the plotted intervals are conditional on the reconstructed daily incidence and the assumed serial interval. They do not fully propagate uncertainty from the weekly-to-daily reconstruction, the loss of within-week information, changing participation or possible underreporting.
+
+A striking feature is that the beginning of some segment trajectories is relatively high. This is likely caused by a combination of boundary effects and reconstruction initialisation. At the start of a segment there is limited prior incidence history for the renewal equation, while both EpiLPS and the EM algorithm need past incidence to stabilise the estimated infectiousness. In addition, the first weekly counts after a gap may reflect accumulated or rapidly increasing activity, which can be redistributed over the first days of the segment in a way that produces an elevated initial $\Rt$. For this reason, segment starts were treated cautiously and the first $K+7$ days were excluded from substantive interpretation.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{covid_rt}
+\caption{Estimated time-varying reproduction number $\Rt$ for COVID-19 from EpiLPS applied to the EM-reconstructed daily incidence. Solid lines indicate the posterior point estimate by segment (Period 1 in blue, Period 2 in orange, Period 3 in green), shaded bands the 95\% credible interval, and the horizontal dashed line the epidemic threshold $\Rt=1$. The estimates remain in the range 0.90--1.10 throughout.}
+\label{fig:covidrt}
+\end{figure*}
+
+\subsubsection{Sensitivity to the serial interval}
+
+To assess the robustness of the $\Rt$ estimates to the choice of serial interval, the EpiLPS analysis was repeated with three configurations: a baseline ($\muSI=5.0$, $\sdSI=3.2$), a shorter SI ($\muSI=4.0$, $\sdSI=2.4$) and a longer SI ($\muSI=6.0$, $\sdSI=4.0$). Figure~\ref{fig:covidsens} compares the three trajectories.
+
+The qualitative pattern of $\Rt$, namely the timing of peaks and troughs, is preserved across all three configurations. However, the magnitude of excursions from 1 differs systematically. The longer SI amplifies excursions both upward (the October 2022 peak rises to about 1.08) and downward (the December 2023 trough falls to about 0.89), while the shorter SI compresses excursions toward 1 (the corresponding peak reaches only about 1.06 and the trough only about 0.92). The baseline trajectory falls between these extremes, as expected. Differences in $\Rt$ between configurations are typically within $\pm0.02$--$0.03$ at any given time, indicating that the estimates are reasonably robust to plausible variation in the SI distribution. The inferred timing of growth and decline phases is therefore robust, although SI-specific literature should be considered carefully when interpreting the magnitude of $\Rt$.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{covid_rt_sensitivity}
+\caption{Sensitivity of the COVID-19 $\Rt$ estimates to alternative serial interval assumptions: shorter (blue), baseline (red) and longer (green). The timing of growth and decline phases is preserved across configurations, while the longer SI amplifies excursions of $\Rt$ from 1. Gap periods are left blank.}
+\label{fig:covidsens}
+\end{figure*}
+
+\subsection{Influenza-like illness}
+\label{sec:ili}
+
+\subsubsection{Weekly observed incidence}
+
+Figure~\ref{fig:iliweekly} shows the weekly ILI case counts from Infectieradar. The data exhibit a strong seasonal pattern characteristic of influenza-like illness in temperate regions. Weekly counts are highest at the start of the period (about 62 cases at week 1, peaking at about 64 at week 2) and gradually decline through weeks 3--15 (about 27--58 cases). The lowest activity is observed in weeks 29--36, with about 5--10 cases per week. From week 38 onward, ILI activity recovers steeply: weekly counts climb back to about 18--50 cases and reach a second peak in the final weeks of the period (about 50--57 cases in weeks 49--51). This winter--summer--winter pattern is consistent with the well-established seasonality of respiratory viral infections.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{ili_weekly}
+\caption{Weekly observed incidence of ILI from Infectieradar. The horizontal axis represents the epidemiological week index and bars indicate the number of reported weekly ILI cases. The seasonal pattern is evident, with peaks at the start (about 62--64 cases) and end (about 50--57 cases) of the period and a low-activity trough in between (about 5--10 cases).}
+\label{fig:iliweekly}
+\end{figure*}
+
+\subsubsection{Reconstructed daily incidence}
+
+The EM algorithm was applied independently to each of the three ILI segments with the ILI serial interval ($\muSI=2.8$ days, $\sdSI=1.3$ days). Figure~\ref{fig:ilidaily} shows the reconstructed daily incidence on a calendar-time axis. Within each segment, the series exhibits a baseline of low daily counts (about 0--2 cases per day) interspersed with seasonal surges that reach about 2--5 cases on most peak days. Two isolated taller spikes (about 12 and 17 cases) appear near the starts of segments 2 and 3. These are artefacts of the segment-start initialisation in the EM reconstruction, where prior history is short (Section~\ref{sec:em}), and should be interpreted with caution. The general within-segment dynamics show seasonal cycles consistent with annual influenza and ILI activity.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{ili_daily_reconstructed}
+\caption{Reconstructed daily incidence of ILI, obtained by applying the EM algorithm separately to each contiguous data segment. Three segments are visible, separated by gap periods that are left blank. Most daily values are in the range of 0--5 cases, with seasonal surges within each segment. Isolated tall spikes near segment boundaries reflect initialisation artefacts and should be interpreted with caution.}
+\label{fig:ilidaily}
+\end{figure*}
+
+\subsubsection{Time-varying reproduction number}
+
+EpiLPS was applied to the reconstructed daily ILI incidence, with a burn-in period of $K+7=22$ days excluded from interpretation. Figure~\ref{fig:ilirt} shows the estimated $\Rt$ trajectory with its 95\% credible interval.
+
+In Period 1, $\Rt$ begins near 1.03, drops to a deep trough of about 0.89 around June 2022, corresponding to a decline after an early wave, and then recovers to a pronounced peak of about 1.08 around October 2022, corresponding to the onset of the next seasonal wave. The trajectory then returns to a near-unity plateau through early 2023, with a smaller secondary peak (about 1.02), before declining to about 0.90 by the end of 2023. Period 2 begins at an elevated value (about 1.07) and declines through the segment with mild oscillations, reaching about 0.93 toward its end. Period 3 begins at about 1.04, oscillates between about 0.96 and 1.06, and ends with an upward excursion (about 1.06) at the close of the observation window. The credible intervals are tighter in periods of meaningful incidence and widen during low-activity periods.
+
+The shorter serial interval of ILI relative to COVID-19 means that the renewal equation links daily incidence over a shorter time window, so that the same relative change in incidence corresponds to a smaller departure of $\Rt$ from 1. This should be kept in mind when comparing Fig.~\ref{fig:ilirt} with Fig.~\ref{fig:covidrt}.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{ili_rt}
+\caption{Estimated time-varying reproduction number $\Rt$ for ILI from EpiLPS applied to the EM-reconstructed daily incidence. Solid lines indicate the posterior point estimate by segment (Period 1 in green, Period 2 in red, Period 3 in purple), shaded bands the 95\% credible interval, and the horizontal dashed line the threshold $\Rt=1$. The estimates oscillate within about 0.89--1.08.}
+\label{fig:ilirt}
+\end{figure*}
+
+\subsubsection{Sensitivity to the serial interval}
+
+Figure~\ref{fig:ilisens} presents the sensitivity analysis for ILI, comparing the baseline ($\muSI=2.8$, $\sdSI=1.3$), shorter ($\muSI=2.0$, $\sdSI=0.9$) and longer ($\muSI=3.6$, $\sdSI=1.7$) configurations.
+
+As with COVID-19, the qualitative timing of $\Rt$ excursions is preserved, while their amplitude depends on the SI assumption. The longer SI amplifies the October 2022 peak to about 1.10 and deepens the June 2022 trough to about 0.87, while the shorter SI compresses the corresponding extrema to about 1.06 and 0.92. The baseline SI yields intermediate values. The credible intervals widen during low-incidence periods, where small case counts provide limited information for distinguishing alternative reproduction number trajectories. This widening is more pronounced for ILI than for COVID-19, reflecting the lower absolute incidence of ILI in the Infectieradar data.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{ili_rt_sensitivity}
+\caption{Sensitivity of the ILI $\Rt$ estimates to alternative serial interval assumptions: shorter (blue), baseline (red) and longer (green). The qualitative pattern is preserved across configurations, with the longer SI amplifying excursions and the shorter SI compressing them toward 1.}
+\label{fig:ilisens}
+\end{figure*}
+
+\subsection{Comparison of COVID-19 and ILI}
+\label{sec:comparison}
+
+Figure~\ref{fig:comparison} places the COVID-19 and ILI $\Rt$ estimates together to support direct comparison of the two reconstructed epidemic processes. Because the two diseases have different serial intervals and segment-specific boundary behaviour, the comparison should focus on the timing and direction of growth and decline rather than on small numerical differences between the two curves.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{comparison_rt}
+\caption{Comparison of the estimated time-varying reproduction number $\Rt$ for COVID-19 (top) and ILI (bottom), from EpiLPS applied to EM-reconstructed daily incidence. Elevated values near some segment starts are expected from boundary effects.}
+\label{fig:comparison}
+\end{figure*}
+
+COVID-19 shows multiple successive waves, driven in part by variant emergence and waning immunity, with $\Rt$ excursions both above and below 1 throughout the study period. ILI exhibits more classical seasonal dynamics, with higher activity in winter months and lower activity in summer.
+
+The reconstruction performed reliably for both diseases in the sense that, within each segment, the reconstructed daily series exactly preserved the weekly totals and exhibited dynamics consistent with the renewal equation framework. The EpiLPS $\Rt$ estimates derived from the reconstructed series provide refined temporal resolution that would not be directly accessible from the weekly aggregates alone. However, this refinement should not be confused with the creation of new information. Weekly aggregation removes the true within-week ordering of symptom onsets, so the reconstructed daily curves are best interpreted as epidemiologically plausible daily profiles constrained by the weekly totals and the serial interval, rather than as observed daily incidence.
+
+From an epidemiological perspective, the COVID-19 estimates are compatible with repeated periods of growth and decline around the threshold $\Rt=1$, which is expected for a respiratory pathogen affected by changing immunity, variant dynamics, behavioural responses and seasonal factors. The ILI estimates are compatible with growth phases around periods of increasing respiratory virus activity and decline phases during lower-activity periods. The fact that both diseases oscillate around unity is also plausible for endemic or recurrent respiratory infections observed over multiple seasons: large deviations from 1 are usually transient, while longer periods are governed by depletion of susceptible individuals, behaviour, immunity and environmental conditions.
+
+The sensitivity analyses indicate that the choice of SI affects the magnitude of $\Rt$ excursions but not the qualitative pattern. As long as the assumed SI is broadly consistent with the literature, the inferred timing of growth and decline phases is robust. For quantitative claims about the magnitude of $\Rt$, however, careful consideration of the SI literature for the specific pathogen and variant is recommended. In particular, the COVID-19 serial interval may vary by variant \citep{madewell2023rapid,backer2022shorter}, immunity, testing behaviour and public health context \citep{ali2020serial}, while the ILI serial interval is an approximation to a syndrome that can include multiple respiratory pathogens \citep{mcdonald2024statistical,smit2025flexible}.

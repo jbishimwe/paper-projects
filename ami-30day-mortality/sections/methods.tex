@@ -1,0 +1,169 @@
+\section{Methods}\label{sec:methods}
+
+\subsection{Data source}
+
+This study used the publicly available, anonymised data of the Global Utilization of Streptokinase and Tissue Plasminogen Activator for Occluded Coronary Arteries (GUSTO-I) trial \citep{gusto1993}, which are distributed with the R package \texttt{predtools} \citep{predtools}. In GUSTO-I, 41{,}021 patients with evolving myocardial infarction who presented within six hours after the onset of symptoms were randomised to one of four thrombolytic strategies in 1081 hospitals in 15 countries \citep{gusto1993}. The public dataset comprises \NTrial{} patients from \NRegions{} geographical regions, of whom \NTrialDeaths{} (\PctTrialEvents) died within 30 days, and it contains no missing values for the variables used in this study. The original GUSTO-I prediction model was developed in the full trial population \citep{lee1995}, and the public dataset has been used in earlier methodological studies of internal validation \citep{steyerberg2001internal}.
+
+\subsection{Outcome and candidate predictors}
+
+The outcome was all-cause death within 30 days. The \NPredictors{} candidate predictors, all recorded at presentation or during initial management, are listed in Table~\ref{tab:predictors}; they cover demographic characteristics, the clinical presentation, the electrocardiogram, cardiovascular history and risk factors, and anthropometry. The candidate set was specified a priori and includes the principal predictors of the original GUSTO-I model \citep{lee1995}; in particular, it was not reduced on the basis of univariable associations with the outcome. Treatment allocation was not considered, because the aim was to predict risk from patient characteristics available at presentation.
+
+\begin{table*}[t]
+\centering
+\caption{Candidate predictors, with their definitions and types. ECG: electrocardiogram.}
+\label{tab:predictors}
+\small
+\resulttable{tab_predictors}
+\end{table*}
+
+\subsection{Data preparation}
+
+Systolic blood pressure and heart rate contained a small number of implausible or extreme values, including values of zero. To limit their influence without excluding these high-risk patients, the two variables were truncated to the ranges 60--250~mmHg (\NTruncSBP{} patients) and 30--200 beats per minute (\NTruncPulse{} patients), respectively. Killip classes III and IV were combined because of their low frequency. Continuous predictors were modelled as linear terms in order to limit the number of parameters, given the small number of events in the development samples, and smoking status (never, former, current) and Killip class (I, II, III--IV) were coded as categorical variables. Consequently, the full set of candidate predictors corresponds to $p=\NParams$ model parameters, excluding the intercept.
+
+\subsection{Study design}
+
+Fig.~\ref{fig:flow} summarises the design. The trial population was first divided, stratified by outcome, into two random halves. One half served as the holdout cohort (\NVal{} patients, \NValDeaths{} deaths) and was used exclusively to evaluate the developed models in patients not used for their development; we refer to the resulting estimates as holdout performance. Because both halves come from the same trial, the holdout cohort provides an independent estimate of the out-of-sample performance of a model in the population in which it was developed, which is precisely the quantity that internal validation aims to estimate; it does not constitute external validation in a different population, setting or period. With more than 20{,}000 patients, this estimate is precise, and we therefore use it as the reference against which internal validation estimates are compared. The other half formed the development pool (\NPool{} patients, \NPoolDeaths{} deaths), from which all development samples were drawn. Within this framework, we performed three complementary analyses. In a detailed case study, a single development cohort of \NDev{} patients was drawn at random from the development pool, mimicking a typical single-centre study. In a resampling simulation study, the development was repeated in many random samples of different sizes (Section~\ref{sec:simulation}). Finally, a plasmode simulation study with outcomes generated from known risk models examined whether the findings depend on the structure of the true risk (Section~\ref{sec:plasmode}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, text width=4.2cm},
+  arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box, text width=5.6cm] (all) at (0,0) {GUSTO-I public data\\ \textit{n}~=~\NTrial{} (\NTrialDeaths{} deaths)};
+\node[box] (val) at (-4.2,-2.0) {Holdout cohort (random half)\\ \textit{n}~=~\NVal{} (\NValDeaths{} deaths)\\ reference out-of-sample performance};
+\node[box] (pool) at (4.2,-2.0) {Development pool (other half)\\ \textit{n}~=~\NPool{} (\NPoolDeaths{} deaths)};
+\node[box, text width=4.6cm] (case) at (1.5,-4.3) {Case-study development cohort\\ \textit{n}~=~\NDev{} (\NDevDeaths{} deaths)};
+\node[box] (sim) at (6.9,-4.3) {Simulations: \SimTasks{} resampled and \PlasTasks{} plasmode development samples};
+\draw[arr] (all.south) -- ++(0,-0.6) -| (val.north);
+\draw[arr] (all.south) -- ++(0,-0.6) -| (pool.north);
+\draw[arr] (pool.south) -- ++(0,-0.6) -| (case.north);
+\draw[arr] (pool.south) -- ++(0,-0.6) -| (sim.north);
+\draw[arr, dashed] (case.south) -- ++(0,-0.5) -| (val.south);
+\draw[arr, dashed] (sim.south) -- ++(0,-0.5) -| (val.south);
+\node[font=\footnotesize\itshape, fill=white, inner sep=1pt] at (-1.2,-5.3) {models applied to the holdout cohort};
+\end{tikzpicture}
+\caption{Study design. The holdout cohort was never used for model development or tuning; all models developed in the case study and in the simulation studies were applied to it to estimate their out-of-sample performance.}
+\label{fig:flow}
+\end{figure*}
+
+\subsection{Sample size considerations}
+
+We calculated the minimum sample size required to develop a model with \NParams{} parameters according to the criteria of \citet{riley2020samplesize}. The first of these criteria, which targets an expected shrinkage factor $S$ of at least 0.9, requires
+\begin{equation}
+n \geq \frac{p}{(S-1)\,\ln\!\left(1-R^2_{\mathrm{CS}}/S\right)},
+\label{eq:samplesize}
+\end{equation}
+where $p$ is the number of candidate parameters and $R^2_{\mathrm{CS}}$ the anticipated Cox--Snell $R^2$ of the model. We derived $R^2_{\mathrm{CS}}$ from a conservative anticipated C-statistic of 0.75 and the outcome prevalence in the case-study development cohort (\PctDevEvents), as implemented in the \texttt{pmsampsize} package. The two remaining criteria concern the precise estimation of the overall risk and a small difference between the apparent and the adjusted Nagelkerke $R^2$; the minimum required sample size is the largest of the three. Conversely, solving Eq.~\eqref{eq:samplesize} for $S$ with $n=\NDev$ yields the expected shrinkage factor of a model developed in the case-study cohort.
+
+\subsection{Modelling approaches}
+
+Let $Y_i \in \{0,1\}$ indicate death within 30 days for patient $i$ ($i=1,\dots,n$), and let $\mathbf{x}_i$ denote the vector of the $p$ predictor values. Logistic regression specifies
+\begin{equation}
+\operatorname{logit} P(Y_i = 1 \mid \mathbf{x}_i) = \beta_0 + \mathbf{x}_i^{\top}\boldsymbol{\beta},
+\label{eq:logistic}
+\end{equation}
+and estimates $(\beta_0,\boldsymbol{\beta})$ by maximum likelihood. The penalised models estimate the same linear predictor by minimising
+\begin{equation}
+-\frac{1}{n}\,\ell(\beta_0,\boldsymbol{\beta}) + \lambda\left\{\frac{1-\alpha}{2}\,\lVert\boldsymbol{\beta}\rVert_2^2 + \alpha\,\lVert\boldsymbol{\beta}\rVert_1\right\},
+\label{eq:penalty}
+\end{equation}
+where $\ell$ denotes the binomial log-likelihood, $\lambda \geq 0$ controls the amount of shrinkage, and $\alpha=0$ and $\alpha=1$ correspond to ridge and LASSO regression, respectively \citep{friedman2010glmnet}. Overall, eight models were developed, all based on the same \NParams{} candidate parameters:
+\begin{enumerate}
+\item \emph{Logistic regression (LR)}, Eq.~\eqref{eq:logistic} fitted by maximum likelihood, as the conventional reference.
+\item \emph{Ridge regression}, Eq.~\eqref{eq:penalty} with $\alpha=0$, which shrinks all coefficients towards zero \citep{hoerl1970}.
+\item \emph{LASSO regression}, Eq.~\eqref{eq:penalty} with $\alpha=1$, which shrinks the coefficients and sets some of them exactly to zero \citep{tibshirani1996}.
+\item \emph{Linear discriminant analysis (LDA)}, which derives posterior probabilities from multivariate normal class densities with a common covariance matrix in both outcome groups \citep{hastie2009esl}.
+\item \emph{Naive Bayes (NB)}, which assumes that the predictors are conditionally independent given the outcome, with Gaussian densities for continuous predictors \citep{hastie2009esl}.
+\item \emph{$k$-nearest neighbours (KNN)}, which estimates the risk as the distance-weighted proportion of deaths among the $k$ nearest patients in the space of standardised predictors, with $k$ selected by leave-one-out cross-validation among values up to 50 \citep{hastie2009esl}.
+\item \emph{Random forest (RF)}, which averages the class proportions in the terminal nodes of 500 trees, each grown on a bootstrap sample with a random subset of predictors considered at every split and a minimum node size of 10 \citep{breiman2001rf,wright2017ranger}.
+\item \emph{Gradient boosting machine (GBM)}, which models the logit of the risk as a sum of shallow regression trees, $F_M(\mathbf{x})=\sum_{m=1}^{M}\nu\,h_m(\mathbf{x})$, where each tree $h_m$ (interaction depth 2) is fitted to the negative gradient of the binomial deviance on a random half of the data, $\nu=0.01$ is the learning rate, and the number of trees $M$, up to 1000, was selected by internal 5-fold cross-validation \citep{friedman2001gbm}.
+\end{enumerate}
+For ridge and LASSO regression, the penalty parameter $\lambda$ was selected by minimising the cross-validated binomial deviance, averaged over five repetitions of 10-fold cross-validation in order to reduce the dependence on a single fold assignment \citep{friedman2010glmnet}. Quadratic discriminant analysis was not considered, because estimating a separate covariance matrix from the \NDevDeaths{} patients who died in the case-study cohort is not feasible with \NParams{} parameters. Throughout the paper, ridge and LASSO regression are referred to as penalised regression, and $k$-nearest neighbours, random forest and gradient boosting as machine-learning methods, whereas LDA and naive Bayes represent classical statistical classifiers.
+
+To examine whether the comparison depends on the tuning of the tree-based methods, we additionally developed extensively tuned versions of random forest and gradient boosting as a sensitivity analysis. For the tuned random forest, the number of candidate predictors per split ($m_{\mathrm{try}} \in \{2,4,8\}$) and the minimum node size ($\{5,10,25,50\}$) were selected by the out-of-bag Brier score. For the tuned gradient boosting model, the interaction depth ($\{1,2,3\}$), the learning rate ($\{0.005,0.01,0.05\}$) and the number of trees (up to 1500) were selected by 5-fold cross-validated deviance. In both cases, tuning used only the development data. All tuning steps formed part of the model-building procedure and were therefore repeated within every resample and every simulated development sample, so that every validation procedure described below is nested with respect to model selection. Table~\ref{tab:hyper} in \ref{app:details} lists the settings of all models and the tuned values in the final case-study models.
+
+\subsection{Performance measures}
+
+Model performance was assessed in terms of discrimination, calibration, overall accuracy of the predicted risks and clinical utility \citep{steyerberg2010assessing}. Let $\hat{p}_i$ denote the predicted risk of patient $i$. Discrimination was quantified by the area under the receiver operating characteristic curve,
+\begin{equation}
+\mathrm{AUC} = P\left(\hat{p}_i > \hat{p}_j \mid Y_i = 1,\, Y_j = 0\right),
+\label{eq:auc}
+\end{equation}
+that is, the probability that a randomly selected patient who died received a higher predicted risk than a randomly selected survivor. Calibration was assessed with the logistic recalibration models
+\begin{align}
+\operatorname{logit} P(Y_i=1) &= a + b\,\operatorname{logit}(\hat{p}_i), \label{eq:calslope}\\
+\operatorname{logit} P(Y_i=1) &= a^{*} + \operatorname{logit}(\hat{p}_i), \label{eq:citl}
+\end{align}
+where $b$ in Eq.~\eqref{eq:calslope} is the calibration slope and $a^{*}$ in Eq.~\eqref{eq:citl}, in which $\operatorname{logit}(\hat{p}_i)$ enters as an offset, is the calibration-in-the-large (CITL) \citep{vancalster2016hierarchy}. A CITL of 0 and a slope of 1 indicate good calibration, whereas a slope below 1 indicates predictions that are too extreme, which is the typical signature of overfitting. Predicted risks were truncated to the interval $[0.001, 0.999]$ before the logit transformation, and flexible calibration curves were estimated by loess smoothing \citep{austin2014loess}. Overall performance was summarised by the Brier score, $\mathrm{BS} = n^{-1}\sum_{i}(\hat{p}_i - Y_i)^2$, and by the scaled Brier score, $1 - \mathrm{BS}/\{\bar{Y}(1-\bar{Y})\}$, which compares the Brier score with that of a model assigning the observed event rate $\bar{Y}$ to every patient. Clinical utility was evaluated by decision curve analysis \citep{vickers2006dca,vickers2019dca}, in which the net benefit of classifying patients with $\hat{p}_i \geq t$ as high risk is
+\begin{equation}
+\mathrm{NB}(t) = \frac{\mathrm{TP}(t)}{n} - \frac{\mathrm{FP}(t)}{n}\cdot\frac{t}{1-t},
+\label{eq:netbenefit}
+\end{equation}
+where $\mathrm{TP}(t)$ and $\mathrm{FP}(t)$ are the numbers of true-positive and false-positive classifications at the threshold probability $t$. The net benefit was computed in the holdout cohort for thresholds from 1\% to 30\% and compared with the default strategies of classifying all patients, or none, as high risk.
+
+Since only \PctDevEvents{} of the patients in the case-study cohort died, classification accuracy is not informative: a model that predicts survival for every patient already achieves an accuracy of \AccNull. Sensitivity, specificity and predictive values in the holdout cohort are therefore reported only as a supplementary description, at a threshold equal to the event rate of the development cohort and at a threshold of 10\%. Finally, because many of the differences between models proved small, we defined a difference in AUC of \DeltaAUC{} as the smallest practically meaningful difference, and we interpret smaller differences as practically negligible, irrespective of their statistical significance.
+
+\subsection{Internal and holdout validation in the case study}\label{sec:validation}
+
+\paragraph{Repeated cross-validation} The primary internal performance estimates were obtained by $R=\NRepCV$ repetitions of stratified 10-fold cross-validation. In each repetition, every model was developed, including all its tuning steps, on nine folds and used to predict the risks of the patients in the remaining fold; the procedure is therefore a nested cross-validation with respect to model selection. With $\hat{\mathbf{p}}^{(r)}$ denoting the vector of out-of-fold predictions in repetition $r$, the cross-validated estimate of a performance measure $\theta$ is
+\begin{equation}
+\hat{\theta}_{\mathrm{CV}} = \frac{1}{R}\sum_{r=1}^{R}\theta\left(\hat{\mathbf{p}}^{(r)}, \mathbf{Y}\right).
+\label{eq:cv}
+\end{equation}
+The out-of-fold predictions, averaged per patient over the repetitions, were used for the internal calibration curves. In addition, the apparent AUC, obtained by evaluating each model on its own development data, is reported to show the extent of optimism.
+
+\paragraph{Bootstrap estimators} In the bootstrap optimism correction of \citet{harrell1996}, the model-building procedure is repeated in $B=\NBoot$ bootstrap samples, and the optimism is estimated as
+\begin{equation}
+\hat{O} = \frac{1}{B}\sum_{b=1}^{B}\left(\theta_b^{\mathrm{boot}} - \theta_b^{\mathrm{orig}}\right),
+\label{eq:optimism}
+\end{equation}
+where $\theta_b^{\mathrm{boot}}$ is the performance of the $b$-th bootstrap model in its own bootstrap sample and $\theta_b^{\mathrm{orig}}$ its performance in the original sample; the optimism-corrected estimate is the apparent performance $\theta_{\mathrm{app}}$ minus $\hat{O}$. However, a bootstrap sample contains on average a fraction $1-(1-1/n)^n \approx 1-e^{-1} \approx 0.632$ of the distinct original patients \citep{efron1983}, so that $\theta_b^{\mathrm{orig}}$ is partly computed on patients used for development. For algorithms that almost reproduce their training data, such as random forests and $k$-nearest neighbours, $\theta_b^{\mathrm{orig}}$ may therefore be inflated and the optimism underestimated. The .632 and .632+ estimators were designed to address this problem \citep{efron1983,efron1997}. Both rely on the out-of-bag AUC, $\theta_{\mathrm{oob}}$, the average over bootstrap samples of the AUC of each bootstrap model among the patients not included in its bootstrap sample. The .632 estimator is
+\begin{equation}
+\hat{\theta}_{.632} = 0.368\,\theta_{\mathrm{app}} + 0.632\,\theta_{\mathrm{oob}},
+\label{eq:b632}
+\end{equation}
+and the .632+ estimator increases the weight of the out-of-bag estimate according to the relative overfitting rate,
+\begin{equation}
+\hat{R} = \frac{\theta_{\mathrm{app}} - \theta'_{\mathrm{oob}}}{\theta_{\mathrm{app}} - \gamma}, \qquad
+w = \frac{0.632}{1-0.368\,\hat{R}}, \qquad
+\hat{\theta}_{.632+} = (1-w)\,\theta_{\mathrm{app}} + w\,\theta'_{\mathrm{oob}},
+\label{eq:b632plus}
+\end{equation}
+where $\gamma=0.5$ is the AUC of a non-informative model, $\theta'_{\mathrm{oob}}=\max(\theta_{\mathrm{oob}},\gamma)$, and $\hat{R}$ is truncated to the interval $[0,1]$ \citep{efron1997}. We applied the three bootstrap estimators to all eight models and compared them with the cross-validated and holdout estimates.
+
+\paragraph{Repeated split-sample validation} To quantify the uncertainty associated with a single train--test split, the development cohort was randomly divided \NSplit{} times into a training set comprising 70\% and a test set comprising 30\% of the patients; given the observed event rate, a test set of this size contains approximately \SplitTestEvents{} deaths. For each split, all models were developed on the training set and evaluated on the test set. We report the 2.5th and 97.5th percentiles of the resulting AUCs and calibration slopes, as well as the number of splits in which each model achieved the highest test-set AUC.
+
+\paragraph{Model stability} The bootstrap samples were also used to assess stability. For the LASSO model, we recorded how often each predictor was selected, counting a categorical predictor as selected when at least one of its levels had a non-zero coefficient, as well as the number of selected predictors and the number of distinct combinations of predictors. For all models, each bootstrap model was applied to the development cohort, and its predicted risks were compared with those of the model developed on the full development cohort. Following \citet{riley2023stability}, these comparisons are displayed in prediction instability plots and summarised by the mean absolute prediction error,
+\begin{equation}
+\mathrm{MAPE} = \frac{1}{nB}\sum_{b=1}^{B}\sum_{i=1}^{n}\left|\hat{p}_i^{(b)} - \hat{p}_i\right|,
+\label{eq:mape}
+\end{equation}
+where $\hat{p}_i^{(b)}$ is the risk predicted for patient $i$ by the $b$-th bootstrap model and $\hat{p}_i$ the risk predicted by the model developed on the full development cohort. In addition, we report the 95th percentile across patients of the patient-level mean absolute difference, which describes the instability for the patients with the least stable predictions.
+
+\paragraph{Holdout validation} Finally, each of the eight models developed on the full case-study cohort was applied to the holdout cohort. Its holdout performance, computed with the same measures, was compared with the internal estimates, and the ROC curves, calibration curves, decision curves and classification measures were derived from these holdout predictions. To quantify the uncertainty of the holdout estimates, we computed 95\% confidence intervals for the holdout AUC of each model and for the paired difference in holdout AUC between each model and the LASSO model, by resampling the holdout patients \BHold{} times with replacement.
+
+\subsection{Resampling simulation study}\label{sec:simulation}
+
+The resampling simulation study is described following the ADEMP structure of \citet{morris2019}.
+
+\paragraph{Aims} The simulation study had three aims: first, to establish how discrimination and calibration in new patients depend on the size of the development sample for each modelling approach (RQ4); second, to quantify the accuracy of internal validation strategies in samples of the size of the case-study cohort (RQ2); and third, to examine whether extensive tuning changes the comparison between machine learning and penalised regression.
+
+\paragraph{Data-generating mechanism} Development samples were drawn at random, without replacement, from the development pool, with sizes of \SimSizesList{} patients. For each size, \SimReps{} samples were drawn; for the size of the case-study cohort, \IVReps{} samples were drawn for the analysis of internal validation. Resampling from a large clinical dataset preserves the joint distribution of the predictors and the outcome, including any non-linear effects and interactions, without the need to specify a parametric data-generating model \citep{steyerberg2001internal}.
+
+\paragraph{Estimands} The estimands were the AUC and the calibration slope of each developed model in the holdout cohort, that is, its reference out-of-sample performance.
+
+\paragraph{Methods} In every development sample, all eight models were developed with the procedures described above and applied to the holdout cohort. In the samples of \TuneSizesList{} patients, the tuned versions of random forest and gradient boosting were developed in addition. In the samples of size \NDev, the following internal validation strategies were applied to logistic regression, LASSO, $k$-nearest neighbours, random forest and gradient boosting: apparent performance; a single random 70/30 split; a single stratified 10-fold cross-validation; \NRepCVIV{} repetitions of stratified 10-fold cross-validation; and the bootstrap optimism correction, the .632 and the .632+ bootstrap estimators, all based on the same \BIV{} bootstrap samples.
+
+\paragraph{Performance measures} For the learning curves, we summarised the holdout AUC and calibration slope at each sample size by their median and interquartile range across samples. Because all models were developed in the same samples, we compared them by paired differences in holdout AUC from the LASSO model, summarised by their mean with its Monte Carlo standard error and by the proportion of samples in which a model exceeded the LASSO by more than \DeltaAUC. For each internal validation strategy, we computed the error of the internal estimate relative to the reference performance of the same model, and summarised it by the mean error (bias) and the root mean squared error for the AUC, each with its Monte Carlo standard error \citep{morris2019}, and by the median error for the calibration slope, whose distribution contains extreme values. In total, \SimTasks{} development samples were analysed.
+
+\subsection{Plasmode simulation study}\label{sec:plasmode}
+
+Because the resampling study is restricted to the risk structure of a single dataset, we performed a plasmode simulation study, in which the real predictor values were retained but the outcomes were generated from known risk models \citep{morris2019}. We considered three data-generating mechanisms. In the first, the true risk followed a logistic regression model with linear main effects, fitted to the full trial data. In the second, the true risk followed a gradient boosting model (interaction depth 3) fitted to the full trial data, which captures the non-linear effects and interactions present in GUSTO-I. In the third, the non-linear component of the second mechanism, that is, its difference from the linear model on the logit scale, was amplified threefold, and the intercept was adjusted to preserve the observed event rate; this controlled scenario represents a risk structure that is considerably more favourable to flexible methods than the one observed in GUSTO-I. For each mechanism, outcomes were generated once for the holdout cohort and anew for every development sample, which was drawn from the development pool with sizes of \PlasSizeMin{} to \PlasSizeMax{} patients (\PlasReps{} samples per size). All eight models were developed in every sample and evaluated in the holdout cohort, and the AUC of the true risk in the holdout cohort served as the upper limit of attainable discrimination.
+
+\subsection{Final model}
+
+The LASSO model fitted on the full case-study cohort, with the penalty selected as described above, is reported as the final model, together with its holdout performance. This choice was made a priori, because the LASSO combines shrinkage with automatic predictor selection and yields a compact, transparent equation. For comparison, odds ratios with 95\% confidence intervals from the unpenalised logistic regression model are also reported.
+
+\subsection{Software and reproducibility}
+
+All analyses were performed in R version \RVersion{} \citep{rcore2026}, using the packages \texttt{predtools}, \texttt{glmnet}, \texttt{MASS}, \texttt{e1071}, \texttt{kknn}, \texttt{ranger}, \texttt{gbm} and \texttt{pmsampsize}. A single script produces every number, table and figure in this paper from the public data. Every resample and every simulated development sample uses its own fixed random seed, so that the results are exactly reproducible, independently of the number of processor cores.

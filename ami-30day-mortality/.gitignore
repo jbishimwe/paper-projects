@@ -1,0 +1,16 @@
+# never publish: earlier course-based material and local backups
+source/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.spl
+*.synctex.gz
+
+# R session files
+.Rhistory
+.RData
+.Rproj.user/

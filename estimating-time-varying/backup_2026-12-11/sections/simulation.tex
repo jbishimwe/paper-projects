@@ -1,0 +1,240 @@
+\section{Simulation study}
+\label{sec:simulation}
+
+\subsection{Objectives}
+\label{sec:simobjectives}
+
+The simulation study has two main objectives. The first is to evaluate how closely the EM reconstruction approximates the true daily incidence from weekly aggregated counts under known data-generating mechanisms. The second is to assess whether $\Rt$ estimates from EpiLPS applied to the reconstructed daily series are comparable to those from EpiLPS applied to the true (simulated) daily series. Together, these objectives test the pipeline before its application to real Infectieradar data.
+
+To make the validation broadly applicable, the study covers two pathogens with different serial interval characteristics: COVID-19 Omicron (long, dispersed SI) and influenza A (short, tightly concentrated SI). For each pathogen, three reproduction number patterns spanning a range of epidemic dynamics are considered.
+
+\subsection{Simulation design}
+\label{sec:simdesign}
+
+\subsubsection{Pathogen-specific serial intervals}
+
+Two Gamma serial intervals are used, as introduced in Section~\ref{sec:si}:
+\begin{itemize}
+  \item COVID-19 Omicron: $\muSI=5.0$ days, $\sdSI=3.2$ days, truncated at $K=20$ days;
+  \item Influenza A: $\muSI=2.8$ days, $\sdSI=1.3$ days, truncated at $K=15$ days.
+\end{itemize}
+
+\subsubsection{Reproduction number patterns}
+
+Three patterns over a 60-day horizon represent distinct epidemic phases that commonly arise in surveillance data:
+\begin{enumerate}
+  \item \emph{Scenario 1 (step-down).} $\Rt=2.0$ for the first 20 days, then $\Rt=0.9$ for the remaining 40 days, representing rapid epidemic expansion followed by effective control.
+  \item \emph{Scenario 2 (second wave).} $\Rt$ varies smoothly. It declines from about 2 to a minimum of about 0.65 near day 22, rises to a maximum of about 3 near day 44, and falls below 1 again by day 60, representing a classical multi-wave dynamic.
+  \item \emph{Scenario 3 (decline).} $\Rt$ decreases smoothly from above 2 to about 0.4 near day 48, followed by a slight increase to about 0.5 by day 60, representing a sustained decline in transmission as control measures take effect.
+\end{enumerate}
+
+Scenario 1 is deliberately idealised. The change from $\Rt=2.0$ to $\Rt=0.9$ occurs abruptly, whereas real epidemics usually respond more gradually to behavioural changes, immunity, seasonality, public health interventions or variant replacement. The purpose of this scenario is therefore not to claim that instant effective control is realistic, but to test whether the weekly-to-daily reconstruction and subsequent $\Rt$ estimation can handle a sharp change point. Its results should be interpreted as a stress test under abrupt dynamics.
+
+\subsubsection{Aggregation and reconstruction}
+
+For each scenario, daily incidence is simulated from the renewal equation~\eqref{eq:renewal} with the disease-specific serial interval. Poisson observation noise~\eqref{eq:poisson} is applied at every time step. The simulated daily incidence is then aggregated to weekly counts by summing over consecutive 7-day periods. The EM reconstruction of Section~\ref{sec:em} is applied to the weekly counts to recover the estimated daily incidence, and the reconstructed series is compared with the true simulated series.
+
+\subsubsection{\texorpdfstring{$\Rt$}{Rt} estimation}
+
+EpiLPS is applied to:
+\begin{enumerate}
+  \item the true simulated daily incidence, yielding a ``gold-standard'' $\Rt$ estimate; and
+  \item the EM-reconstructed daily incidence.
+\end{enumerate}
+For benchmarking, EpiEstim \citep{cori2013new} with 7-day sliding windows is also applied to both series. This allows a direct comparison of the two estimation methods under both gold-standard and reconstructed input.
+
+\subsubsection{Replications}
+
+Each combination of pathogen and scenario is replicated 50 times with different random seeds for the Poisson observation noise. This Monte Carlo design characterises both the central tendency and the variability of the performance metrics.
+
+\subsection{Performance metrics}
+\label{sec:metrics}
+
+Three metrics are reported.
+\begin{enumerate}
+  \item Mean absolute error (MAE) of daily incidence, quantifying the average per-day deviation of the reconstructed incidence from the truth:
+\begin{equation}
+  \mathrm{MAE}_I=\frac{1}{T-t_0}\sum_{t=t_0+1}^{T}\bigl|I_t^{\mathrm{recon}}-I_t^{\mathrm{true}}\bigr| .
+  \label{eq:maei}
+\end{equation}
+  \item MAE of $\Rt$ from EpiLPS:
+\begin{equation}
+  \mathrm{MAE}_R^{\mathrm{EpiLPS}}=\frac{1}{T-t_0}\sum_{t=t_0+1}^{T}\bigl|\widehat{R}_t^{\mathrm{EpiLPS,recon}}-\widehat{R}_t^{\mathrm{EpiLPS,true}}\bigr| .
+  \label{eq:maelps}
+\end{equation}
+  \item MAE of $\Rt$ from EpiEstim:
+\begin{equation}
+  \mathrm{MAE}_R^{\mathrm{EpiEstim}}=\frac{1}{T-t_0}\sum_{t=t_0+1}^{T}\bigl|\widehat{R}_t^{\mathrm{EpiEstim,recon}}-\widehat{R}_t^{\mathrm{EpiEstim,true}}\bigr| .
+  \label{eq:maeestim}
+\end{equation}
+\end{enumerate}
+In all metrics, $t_0$ denotes a burn-in period of $K+7$ days, excluded from evaluation to allow the renewal equation history and the spline smoother to stabilise. The step change in Scenario 1 therefore lies outside the evaluation window, and the errors for that scenario describe the period after the change.
+
+\subsection{Single-run illustration: COVID-19 Omicron}
+\label{sec:singlecovid}
+
+This section presents a representative replicate for the COVID-19 Omicron parameterisation under the step-down scenario, following the four stages of the pipeline: simulated true daily incidence, weekly aggregation, EM reconstruction and $\Rt$ estimation.
+
+\subsubsection{Simulated daily incidence}
+
+Figure~\ref{fig:simcoviddaily} shows the true daily incidence simulated under the renewal equation with the COVID-19 Omicron serial interval. The trajectory exhibits exponential growth in the initial phase, a peak around day 20 and a sustained decline thereafter, consistent with a step-down pattern in $\Rt$. Peak daily incidence reaches approximately 800 cases.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_covid_daily}
+\caption{COVID-19 Omicron simulated daily epidemic curve (truth) over a 60-day horizon. Bars represent daily case counts generated by the Poisson renewal process with $\muSI=5.0$ days, $\sdSI=3.2$ days and $K=20$ days.}
+\label{fig:simcoviddaily}
+\end{figure*}
+
+\authorquery{The COVID-19 simulation figures (Figs.~\ref{fig:simcoviddaily}--\ref{fig:simcovidrt} and~\ref{fig:mccovid}) do not match the stated serial interval. With 5.0/3.2 days, the step-down scenario peaks near 50 cases per day (maximum 128 in 3000 test runs), not 565--800, and with $K=20$ the whole third week would be assigned to day 21. The $\mathrm{MAE}_I$ for this scenario in Table~\ref{tab:maecovid} does fit the stated interval. Regenerate figures and tables from one run.}
+
+\subsubsection{Weekly aggregated incidence}
+
+Aggregating the daily incidence into 7-day blocks yields the weekly counts in Fig.~\ref{fig:simcovidweekly}. Weekly aggregation preserves the overall epidemic shape but obscures the within-week dynamics needed for accurate $\Rt$ estimation.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_covid_weekly}
+\caption{COVID-19 Omicron weekly aggregated incidence, obtained by summing the daily counts of Fig.~\ref{fig:simcoviddaily} over consecutive 7-day periods. The peak week is week 3, with about 3400 cases.}
+\label{fig:simcovidweekly}
+\end{figure*}
+
+\subsubsection{Reconstructed daily incidence}
+
+Figure~\ref{fig:simcovidrec} compares the true daily incidence with the EM-reconstructed daily incidence after 200 iterations. The reconstruction recovers the overall shape of the epidemic curve and preserves the totals of complete weeks exactly. Some within-week artefacts are visible, particularly around the peak, where the EM algorithm tends to concentrate cases on the day with the highest expected intensity. The reconstructed peak is therefore later and higher than the true peak. Incidence is too low in the final days because the 60-day horizon ends within a week, and the incomplete weekly count was spread over seven days.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_covid_reconstruction}
+\caption{COVID-19 Omicron true (blue) versus EM-reconstructed (orange) daily incidence for a single simulation replicate. The reconstruction recovers the overall shape and preserves the totals of complete weeks.}
+\label{fig:simcovidrec}
+\end{figure*}
+
+\subsubsection{\texorpdfstring{$\Rt$}{Rt} estimation}
+
+Figure~\ref{fig:simcovidrt} shows the $\Rt$ trajectories estimated from the true and reconstructed daily incidence, using EpiLPS (top panel) and EpiEstim with 7-day sliding windows (bottom panel). Both methods recover the step-down structure of the underlying $\Rt$, with EpiLPS providing smoother estimates than EpiEstim. After the initial period, the EpiLPS estimates from the reconstructed series are close to those based on the true series; before about day 25 they differ visibly. The plotted intervals are conditional on each input incidence series and should not be interpreted as fully propagating uncertainty from the reconstruction step.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_covid_rt}
+\caption{COVID-19 Omicron estimated $\Rt$ from EpiLPS (top) and EpiEstim with 7-day sliding windows (bottom), applied to the true (blue) and EM-reconstructed (orange) daily incidence. Shaded ribbons represent 95\% credible intervals.}
+\label{fig:simcovidrt}
+\end{figure*}
+
+\subsection{Single-run illustration: influenza A}
+\label{sec:singleflu}
+
+The same pipeline is applied to a representative replicate under the influenza A parameterisation, showing how the methodology performs under a shorter, tighter serial interval.
+
+\subsubsection{Simulated daily incidence}
+
+Figure~\ref{fig:simfludaily} shows the true daily incidence under the influenza A serial interval. The shorter mean serial interval produces rapid growth to a pronounced peak of around 530 cases, followed by a decline.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_influenza_daily}
+\caption{Influenza A simulated daily epidemic curve (truth) over a 60-day horizon. Bars represent daily case counts generated by the Poisson renewal process with $\muSI=2.8$ days, $\sdSI=1.3$ days and $K=15$ days.}
+\label{fig:simfludaily}
+\end{figure*}
+
+\subsubsection{Weekly aggregated incidence}
+
+Aggregating the daily incidence into weekly counts yields Fig.~\ref{fig:simfluweekly}.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_influenza_weekly}
+\caption{Influenza A weekly aggregated incidence, obtained by summing the daily counts of Fig.~\ref{fig:simfludaily} over consecutive 7-day periods. The peak week is week 3, with about 2300 cases.}
+\label{fig:simfluweekly}
+\end{figure*}
+
+\subsubsection{Reconstructed daily incidence}
+
+Figure~\ref{fig:simflurec} compares the true and reconstructed daily incidence under the influenza A serial interval. As for COVID-19, the overall shape is recovered, with cases in the third week shifted towards its last day.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_influenza_reconstruction}
+\caption{Influenza A true (blue) versus EM-reconstructed (orange) daily incidence for a single simulation replicate. The reconstruction recovers the overall shape and preserves the totals of complete weeks.}
+\label{fig:simflurec}
+\end{figure*}
+
+\subsubsection{\texorpdfstring{$\Rt$}{Rt} estimation}
+
+Figure~\ref{fig:simflurt} shows the corresponding $\Rt$ estimates from both methods. As with COVID-19, EpiLPS yields smoother estimates than EpiEstim, and both methods recover the underlying step-down trajectory from the reconstructed series, with some oscillation around the constant value after the step.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{sim_influenza_rt}
+\caption{Influenza A estimated $\Rt$ from EpiLPS (top) and EpiEstim with 7-day sliding windows (bottom), applied to the true (blue) and EM-reconstructed (orange) daily incidence. Shaded ribbons represent 95\% credible intervals.}
+\label{fig:simflurt}
+\end{figure*}
+
+\subsection{Monte Carlo study across scenarios}
+\label{sec:montecarlo}
+
+To characterise the performance of the pipeline across a range of epidemic dynamics, each pathogen was simulated under the three $\Rt$ scenarios of Section~\ref{sec:simdesign}, with 50 Monte Carlo replicates per scenario. Figures~\ref{fig:mccovid} and~\ref{fig:mcflu} display the full results.
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{sim_covid_montecarlo}
+\caption{COVID-19 Omicron Monte Carlo results across the three $\Rt$ scenarios (50 replicates each). Left column: simulated daily incidence (thin lines: individual replicates; thick line: median across replicates). Middle column: EpiLPS $\Rt$ estimates from true (blue) and reconstructed (orange) daily incidence; the dashed black line, where shown, is the true $\Rt$. Right column: EpiEstim $\Rt$ estimates. Rows from top to bottom: Scenario 1 (step-down), Scenario 2 (second wave) and Scenario 3 (decline).}
+\label{fig:mccovid}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth]{sim_influenza_montecarlo}
+\caption{Influenza A Monte Carlo results across the three $\Rt$ scenarios (50 replicates each). Layout identical to Fig.~\ref{fig:mccovid}.}
+\label{fig:mcflu}
+\end{figure*}
+
+\subsection{Numerical results}
+\label{sec:numerical}
+
+Tables~\ref{tab:maecovid} and~\ref{tab:maeflu} report the mean and standard deviation of each performance metric across the 50 replicates, separately for COVID-19 Omicron and influenza A.
+
+\begin{table*}[tbp]
+\centering
+\caption{COVID-19 Omicron mean absolute error (mean $\pm$ SD across 50 Monte Carlo replicates) for the three $\Rt$ scenarios. $\mathrm{MAE}_I$ is the MAE of reconstructed daily incidence; $\mathrm{MAE}_R^{\mathrm{EpiLPS}}$ and $\mathrm{MAE}_R^{\mathrm{EpiEstim}}$ are the MAE of the reconstruction-based versus truth-based $\Rt$ estimates from EpiLPS and EpiEstim, respectively.}
+\label{tab:maecovid}
+\begin{tabular}{lccc}
+\toprule
+Scenario & $\mathrm{MAE}_I$ & $\mathrm{MAE}_R^{\mathrm{EpiLPS}}$ & $\mathrm{MAE}_R^{\mathrm{EpiEstim}}$\\
+\midrule
+Scenario 1: Step-down & $3.35\pm0.69$ & $0.024\pm0.006$ & $0.035\pm0.009$\\
+Scenario 2: Second wave & $35.73\pm16.44$ & $0.057\pm0.020$ & $0.090\pm0.025$\\
+Scenario 3: Decline & $6.82\pm1.85$ & $0.015\pm0.006$ & $0.022\pm0.007$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[tbp]
+\centering
+\caption{Influenza A mean absolute error (mean $\pm$ SD across 50 Monte Carlo replicates) for the three $\Rt$ scenarios. Columns as in Table~\ref{tab:maecovid}.}
+\label{tab:maeflu}
+\begin{tabular}{lccc}
+\toprule
+Scenario & $\mathrm{MAE}_I$ & $\mathrm{MAE}_R^{\mathrm{EpiLPS}}$ & $\mathrm{MAE}_R^{\mathrm{EpiEstim}}$\\
+\midrule
+Scenario 1: Step-down & $10.59\pm2.11$ & $0.015\pm0.002$ & $0.022\pm0.004$\\
+Scenario 2: Second wave & $2338.28\pm1308.11$ & $0.044\pm0.013$ & $0.089\pm0.020$\\
+Scenario 3: Decline & $82.90\pm24.10$ & $0.004\pm0.001$ & $0.008\pm0.002$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\authorquery{The $\Rt$ errors look too small for the oscillations in Figs.~\ref{fig:mccovid} and~\ref{fig:mcflu}. An independent check of Scenario 1 gave about 0.08 (COVID-19) and 0.06 (influenza A) for EpiEstim after a burn-in of $K+7$ days, against 0.035 and 0.022 here. The comparison of EpiLPS with EpiEstim below depends on these values.}
+
+\subsection{Discussion of simulation results}
+\label{sec:simdiscussion}
+
+Three findings emerge from the Monte Carlo study.
+
+\emph{The EM reconstruction recovers the epidemic shape, with error scaling with epidemic size.} In COVID-19 Scenario 1, $\mathrm{MAE}_I=3.35$ after burn-in. The second-wave scenarios generate substantially larger epidemics, and the absolute MAE is larger there. Across all six combinations of pathogen and scenario, the reconstruction recovers the overall epidemic shape and preserves the totals of complete weeks exactly.
+
+\emph{EpiLPS is more robust to reconstruction noise than EpiEstim.} In every row of Tables~\ref{tab:maecovid} and~\ref{tab:maeflu}, the MAE of EpiLPS applied to reconstructed incidence, compared with EpiLPS applied to true incidence, is smaller than the corresponding EpiEstim MAE, by a factor of about 1.5--2. In Figs.~\ref{fig:mccovid} and~\ref{fig:mcflu}, the EpiEstim panels show sharper dips and jumps around days 14--21. These fluctuations occur because within-week redistribution noise propagates directly through the 7-day sliding window used by EpiEstim. The Bayesian smoothing structure in EpiLPS makes the resulting estimates less sensitive to this noise, although smoother deviations remain, including in the initial period and, for influenza A, as oscillations after the step in Scenario 1.
+
+\emph{The pipeline recovers the main course of the second-wave scenario.} Scenario 2 is the most challenging, because the $\Rt$ trajectory crosses unity repeatedly and the second peak generates very large case counts. Even so, the median EpiLPS curve from reconstructed incidence in the middle row of Figs.~\ref{fig:mccovid} and~\ref{fig:mcflu} follows the fall, rise and second fall of the true $\Rt$. It also shows a spurious double peak during the rise and underestimates the maximum. The pipeline can thus recover non-trivial $\Rt$ trajectories from weekly data, but not every short-term feature.
+
+\emph{Implications for the application.} The simulation results provide three pieces of evidence relevant to the Infectieradar analysis in Section~\ref{sec:application}. First, the EM reconstruction recovers the overall epidemic shape for both serial intervals considered, supporting its use for both COVID-19 and ILI. Second, EpiLPS is the preferred downstream estimator because it absorbs part of the reconstruction noise that would otherwise contaminate sliding-window estimates. Third, the credible intervals from EpiLPS applied to the reconstructed series, while wider than those from the true series, remain informative in the simulation setting. This last statement should be read conditionally on the simulation design, where the data-generating mechanism is known and the only aggregation mechanism is weekly summation. In the real Infectieradar data, additional sources of uncertainty, such as participation changes, underreporting, symptom onset errors and reconstruction uncertainty, are not fully reflected by the EpiLPS credible intervals.

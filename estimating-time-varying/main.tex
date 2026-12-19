@@ -1,0 +1,90 @@
+% Text lives in sections/, images in figures/, references in references.bib.
+% Build: pdflatex main, bibtex main, then pdflatex main twice
+
+\documentclass[final,5p,times,twocolumn,authoryear]{elsarticle}
+% Single-column, double-spaced version for submission or review:
+% \documentclass[preprint,review,12pt,authoryear]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[section]{placeins} % keeps figures within their section
+\usepackage{xcolor}
+\usepackage[colorlinks=true, citecolor=blue, urlcolor=blue, linkcolor=blue]{hyperref} % blue, clickable citations, DOIs, URLs and cross-references
+% \usepackage{lineno}
+
+\graphicspath{{figures/}}
+
+% Float settings for full-width figures: allow several per page next to text
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+% Notation
+\newcommand{\Rt}{R_t}
+\newcommand{\muSI}{\mu_{\mathrm{SI}}}
+\newcommand{\sdSI}{\sigma_{\mathrm{SI}}}
+
+% Open questions for the authors, printed in red.
+% To hide them all, use the second definition instead of the first.
+\newcommand{\authorquery}[1]{\textcolor{red}{[\textbf{Query:} #1]}}
+% \newcommand{\authorquery}[1]{}
+
+% \journal{Annals of Epidemiology}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Estimating time-varying reproduction numbers from weekly case counts: COVID-19 and influenza-like illness in Belgium}
+
+\author[uhasselt]{Jean Bosco Ishimwe\corref{cor1}}
+\author[uhasselt]{Oswaldo Gressani}
+\author[uhasselt,antwerp]{Niel Hens}
+\cortext[cor1]{Corresponding author.}
+
+% Email addresses on their own line below the author names.
+% (elsarticle's \ead would place them in a footnote instead.)
+\makeatletter
+\g@addto@macro\elsauthors{\par\vspace{5pt}{\footnotesize\hypersetup{urlcolor=black}%
+  \href{mailto:jeanbosco.ishimwe@student.uhasselt.be}{jeanbosco.ishimwe@student.uhasselt.be},\enspace
+  \href{mailto:oswaldo.gressani@uhasselt.be}{oswaldo.gressani@uhasselt.be},\enspace
+  \href{mailto:niel.hens@uhasselt.be}{niel.hens@uhasselt.be}}}
+\makeatother
+
+\affiliation[uhasselt]{organization={Data Science Institute, Hasselt University},
+            city={Hasselt},
+            country={Belgium}}
+
+\affiliation[antwerp]{organization={CHERMID, Vaxinfectio, University of Antwerp},
+            city={Antwerp},
+            country={Belgium}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{keyword}
+Reproduction number \sep Temporal aggregation \sep EM algorithm \sep Bayesian P-splines \sep Participatory surveillance \sep COVID-19
+\end{keyword}
+
+\end{frontmatter}
+
+% \linenumbers
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/methods}
+\input{sections/simulation}
+\input{sections/application}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/backmatter}
+
+\input{sections/abbreviations}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

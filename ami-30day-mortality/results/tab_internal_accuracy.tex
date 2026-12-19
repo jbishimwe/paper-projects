@@ -1,0 +1,22 @@
+\begin{tabular}{lccccc}
+\toprule
+Strategy & Logistic regression & LASSO & $k$-nearest neighbours & Random forest & Gradient boosting \\
+\midrule
+\multicolumn{6}{l}{\emph{Mean error (bias) of the estimated AUC}} \\
+Apparent & 0.056 & 0.037 & 0.307 & 0.208 & 0.103 \\
+Single 70/30 split & $-$0.033 & $-$0.025 & $-$0.004 & $-$0.009 & $-$0.016 \\
+10-fold CV & $-$0.016 & $-$0.019 & $-$0.002 & $-$0.005 & $-$0.018 \\
+Bootstrap & 0.003 & $-$0.007 & 0.140 & 0.147 & 0.022 \\
+\midrule
+\multicolumn{6}{l}{\emph{Root mean squared error of the estimated AUC}} \\
+Apparent & 0.064 & 0.046 & 0.309 & 0.208 & 0.107 \\
+Single 70/30 split & 0.073 & 0.066 & 0.064 & 0.066 & 0.066 \\
+10-fold CV & 0.044 & 0.041 & 0.047 & 0.034 & 0.038 \\
+Bootstrap & 0.036 & 0.034 & 0.146 & 0.148 & 0.043 \\
+\midrule
+\multicolumn{6}{l}{\emph{Median error of the estimated calibration slope}} \\
+Single 70/30 split & $-$0.11 & $-$0.02 & $-$0.01 & $-$0.01 & $-$0.01 \\
+10-fold CV & $-$0.04 & $-$0.06 & $-$0.00 & $-$0.02 & $-$0.00 \\
+Bootstrap & 0.04 & 0.02 & $-$0.68 & $-$155.76 & $-$0.27 \\
+\bottomrule
+\end{tabular}

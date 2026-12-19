@@ -1,0 +1,57 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Summary of findings}
+\label{sec:summary}
+
+In this study, we investigated whether $\Rt$ can be estimated from weekly case counts by first reconstructing daily incidence with a renewal-based EM algorithm and subsequently applying EpiLPS to the reconstructed series.
+
+The simulation study showed that estimates from reconstructed incidence closely followed those from true daily incidence after an initial period of $K+7$ days. Moreover, the credible intervals retained their coverage. These results suggest that weekly counts retain most of the information needed to follow sustained changes in transmission. When applied to Infectieradar data, the approach revealed alternating periods of growth and decline around $\Rt=1$ for both diseases, the timing of which was robust to the assumed serial interval.
+
+\subsection{Main contributions}
+\label{sec:contributions}
+
+The main contribution of this paper is the evaluation of a complete and reproducible pipeline for a common surveillance setting, namely one in which only weekly counts are available whereas the estimation method requires daily incidence. In addition to covering pathogens with different serial intervals, the evaluation is complemented by an application to participatory surveillance data with long reporting gaps.
+
+\subsection{Comparison with previous work}
+\label{sec:compprev}
+
+Our simulation results support the finding of \citet{nash2023estimating} that $\Rt$ can be recovered from weekly counts, and extend it to a different downstream estimator, EpiLPS. Furthermore, they show that a simpler reconstruction, which holds transmission constant instead of re-estimating the reproduction number for each week, is sufficient to recover sustained changes in $\Rt$ after the initial period.
+
+In contrast to our two-step approach, methods that estimate $\Rt$ and daily incidence within one model \citep{ogigittins2024simulation,conway2024joint}, or that carry the uncertainty of modelled incidence into $\Rt$ \citep{challen2025instantaneous}, do not treat the reconstruction as known and can therefore quantify uncertainty more completely. For the same reason, it is important to account for underreporting \citep{ogigittins2025simulation}.
+
+\subsection{Epidemiological interpretation}
+\label{sec:interpretation}
+
+Values of $\Rt$ close to 1 are expected for respiratory infections that circulate over several years: large deviations are transient, because immunity, behaviour, season and, for COVID-19, variant replacement continually shift the balance between growth and decline. In addition, the higher winter counts of both diseases (Figs.~\ref{fig:covidweekly} and~\ref{fig:iliweekly}) agree with the known seasonality of respiratory infections. Because the serial interval of ILI is shorter, the same change in incidence corresponds to a smaller departure of $\Rt$ from 1 than for COVID-19.
+
+It should also be noted that ILI is a syndrome rather than a single pathogen \citep{mcdonald2024statistical,smit2025flexible}, so its $\Rt$ describes a mixture of infections. Moreover, Infectieradar depends on voluntary self-reporting. Consequently, changes in participation or testing can affect case counts independently of transmission; indeed, changes in testing are known to bias estimates of $\Rt$ \citep{pitzer2021impact}.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+This study has several limitations. First, the credible intervals do not include reconstruction uncertainty (Section~\ref{sec:uncertainty}). As with other $\Rt$ methods, the estimates also depend on the smoothing approach \citep{brockhaus2023why,steyn2025robust}.
+
+Second, reconstructing each segment separately introduces boundary effects, so elevated $\Rt$ estimates near segment starts are not necessarily epidemiological signals.
+
+Third, the serial interval was assumed constant, although it can vary over time, by variant and, for ILI, by pathogen composition. For instance, the mean for COVID-19 in mainland China shortened from 7.8 to 2.6 days within a month as interventions were introduced \citep{ali2020serial}. Furthermore, uncertainty in the serial interval carries over to the reproduction number \citep{challen2022meta}. In our application, the COVID-19 baseline of 5.0 days is longer than the pooled Omicron estimate of 3.2 days \citep{madewell2023rapid}, which also lies below the shortest interval we examined (4.0 days). Since shorter intervals moved $\Rt$ closer to 1, our estimates probably overstate the size of COVID-19 excursions during Omicron circulation.
+
+Fourth, the Infectieradar estimates may have been obtained before we corrected the order of the serial interval weights in our reconstruction code. We therefore tested the effect of this correction on 96 simulated series similar to the Infectieradar segments, using the Laplace-based estimator of EpiLPS. After the first $K+7$ days, it changed $\Rt$ by about 0.002 or less on average, and by at most about 0.01 in a typical series, so the $\Rt$ results are robust to it. However, the distribution of cases within weeks in Figs.~\ref{fig:coviddaily} and~\ref{fig:ilidaily} may change.
+
+Finally, the simulations used the same renewal model and serial interval for data generation and analysis, and did not include reporting errors.
+
+\subsection{Alternative methods and future research}
+\label{sec:future}
+
+Several directions for future research emerge from this work. First, the approach should be compared with the EM algorithm of \citet{nash2023estimating}, which is available in the EpiEstim package, the simulation-based method of \citet{ogigittins2024simulation}, and penalised composite link models (Section~\ref{sec:clm}).
+
+Second, reconstruction uncertainty could be propagated by applying EpiLPS to multiple plausible daily series or by adopting an estimator that accepts uncertain incidence \citep{challen2025instantaneous}. Extensions of the Laplacian-P-spline approach to misreported data \citep{gressani2023approximate} offer a further route. Third, if the original symptom onset dates become available, estimates from observed and reconstructed daily incidence could be compared directly.
+
+Finally, future analyses could adjust for the weekly number of participants and, if available, for age, testing behaviour or vaccination status.
+
+\subsection{Ethical considerations, societal relevance and stakeholders}
+\label{sec:ethics}
+
+The data concern human health and, even in aggregated form, require responsible handling. In particular, reconstructed daily curves should be labelled as such when results are communicated to public health institutes, policymakers, healthcare professionals, participants and the wider public.
+
+From a societal perspective, reliable estimates of $\Rt$ from weekly data help these stakeholders judge whether transmission is increasing or decreasing without placing additional demands on participants or reporting systems.

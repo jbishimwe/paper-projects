@@ -1,0 +1,55 @@
+\section{Supplementary details and results}\label{app:details}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\subsection{Model settings}
+
+Table~\ref{tab:hyper} lists the fixed settings of the eight models and the values of the tuned parameters in the models developed on the full case-study cohort. The same tuning procedures were repeated within every resample and every simulated development sample.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Settings of the eight models. Tuned parameters were selected within every resample; the third column gives the values selected in the models developed on the full case-study cohort. CV: cross-validation.}
+\label{tab:hyper}
+\small
+\resulttable{tab_hyperparameters}
+\end{table*}
+
+\subsection{Bootstrap optimism correction in the case study}
+
+Table~\ref{tab:bootstrap} compares, for all eight models developed in the case-study cohort, the bootstrap optimism-corrected estimates with the cross-validated estimates and with the external performance in the validation cohort. For logistic regression, ridge, LASSO, LDA, naive Bayes and gradient boosting, the bootstrap-corrected AUCs were somewhat closer to the external AUCs than the cross-validated estimates. For random forest and $k$-nearest neighbours, in contrast, the bootstrap-corrected AUCs exceeded the external AUCs by a wide margin, and their bootstrap-corrected calibration slopes (\SlopebootRF{} and \SlopebootKNN) were implausible.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Bootstrap optimism correction \citep{harrell1996} with \NBoot{} bootstrap samples in the case-study cohort, compared with repeated 10-fold cross-validation (CV) and with the external performance in the validation cohort. Optimism: mean difference between the performance of the bootstrap models in their own bootstrap sample and in the original sample, Eq.~\eqref{eq:optimism}.}
+\label{tab:bootstrap}
+\small
+\resulttable{tab_bootstrap}
+\end{table*}
+
+\subsection{Classification performance in the validation cohort}
+
+Table~\ref{tab:classification} reports the sensitivity, specificity and positive and negative predictive values of the eight case-study models in the validation cohort, at a threshold equal to the event rate of the development cohort and at a threshold of 10\%. Owing to the low event rate, the positive predictive values were low for all models, whereas the negative predictive values were high.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Classification performance of the models developed in the case-study cohort, in the validation cohort, at two threshold probabilities. Sens.: sensitivity; Spec.: specificity; PPV and NPV: positive and negative predictive value.}
+\label{tab:classification}
+\small
+\resulttable{tab_classification}
+\end{table*}
+
+\subsection{Learning curves}
+
+Table~\ref{tab:learning} lists the median AUC and calibration slope in the validation cohort that underlie the learning curves in Fig.~\ref{fig:learning}.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Median AUC and calibration slope in the validation cohort of the models developed in \SimReps{} random development samples of each size $n$.}
+\label{tab:learning}
+\small
+\resulttable{tab_learning}
+\end{table*}
+
+\subsection{Reproducibility}
+
+The complete analysis is performed by a single R script, which reads the public GUSTO-I data from the \texttt{predtools} package and writes every number, table and figure of this paper. Every resample and every simulated development sample uses its own fixed random seed, derived from the master seed 20260105. With \NBoot{} bootstrap samples, \NSplit{} random splits and \SimTasks{} simulated development samples, the analysis runs in about 45 minutes on a computer with 12 processor cores.

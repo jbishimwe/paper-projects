@@ -1,0 +1,14 @@
+\begin{tabular}{llll}
+\toprule
+Model & Tuned parameter (method) & Final model & Fixed settings \\
+\midrule
+Logistic regression & -- & -- & Maximum likelihood \\
+Ridge & $\lambda$ (5 $\times$ 10-fold CV, deviance) & $\lambda = 0.0526$ & $\alpha = 0$, standardised predictors \\
+LASSO & $\lambda$ (5 $\times$ 10-fold CV, deviance) & $\lambda = 0.0127$ & $\alpha = 1$, standardised predictors \\
+LDA & -- & -- & Common covariance matrix \\
+Naive Bayes & -- & -- & Gaussian densities for continuous predictors \\
+$k$-nearest neighbours & $k$ (leave-one-out CV, $k \le 50$) & $k = 10$ & Optimal kernel, standardised predictors \\
+Random forest & -- & -- & 500 trees, minimum node size 10, $m_{\mathrm{try}} = 4$ \\
+Gradient boosting & Number of trees (5-fold CV, $\le 1000$) & 242 trees & Depth 2, learning rate 0.01, subsampling 0.5 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,607 @@
+\begin{thebibliography}{54}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Abbott et~al.(2020)Abbott, Hellewell, Thompson, Sherratt, Gibbs,
+  Bosse, Munday, Meakin, Doughty, Chun et~al.}]{abbott2020estimating}
+\bibinfo{author}{Abbott, S.}, \bibinfo{author}{Hellewell, J.},
+  \bibinfo{author}{Thompson, R.N.}, \bibinfo{author}{Sherratt, K.},
+  \bibinfo{author}{Gibbs, H.P.}, \bibinfo{author}{Bosse, N.I.},
+  \bibinfo{author}{Munday, J.D.}, \bibinfo{author}{Meakin, S.},
+  \bibinfo{author}{Doughty, E.L.}, \bibinfo{author}{Chun, J.Y.}, et~al.,
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Estimating the time-varying reproduction number of
+  {SARS-CoV-2} using national and subnational case counts}.
+\newblock \bibinfo{journal}{Wellcome Open Research} \bibinfo{volume}{5},
+  \bibinfo{pages}{112}.
+\newblock \DOIprefix\doi{10.12688/wellcomeopenres.16006.1}.
+%Type = Article
+\bibitem[{Ali et~al.(2020)Ali, Wang, Lau, Xu, Du, Wu, Leung and
+  Cowling}]{ali2020serial}
+\bibinfo{author}{Ali, S.T.}, \bibinfo{author}{Wang, L.}, \bibinfo{author}{Lau,
+  E.H.Y.}, \bibinfo{author}{Xu, X.K.}, \bibinfo{author}{Du, Z.},
+  \bibinfo{author}{Wu, Y.}, \bibinfo{author}{Leung, G.M.},
+  \bibinfo{author}{Cowling, B.J.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Serial interval of {SARS-CoV-2} was shortened over
+  time by nonpharmaceutical interventions}.
+\newblock \bibinfo{journal}{Science} \bibinfo{volume}{369},
+  \bibinfo{pages}{1106--1109}.
+\newblock \DOIprefix\doi{10.1126/science.abc9004}.
+%Type = Article
+\bibitem[{Azmon et~al.(2014)Azmon, Faes and Hens}]{azmon2014estimation}
+\bibinfo{author}{Azmon, A.}, \bibinfo{author}{Faes, C.}, \bibinfo{author}{Hens,
+  N.}, \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{On the estimation of the reproduction number based on
+  misreported epidemic data}.
+\newblock \bibinfo{journal}{Statistics in Medicine} \bibinfo{volume}{33},
+  \bibinfo{pages}{1176--1192}.
+\newblock \DOIprefix\doi{10.1002/sim.6015}.
+%Type = Article
+\bibitem[{Backer et~al.(2022)Backer, Eggink, Andeweg, Veldhuijzen, van
+  Maarseveen, Vermaas, Vlaemynck, Schepers, van~den Hof, Reusken and
+  Wallinga}]{backer2022shorter}
+\bibinfo{author}{Backer, J.A.}, \bibinfo{author}{Eggink, D.},
+  \bibinfo{author}{Andeweg, S.P.}, \bibinfo{author}{Veldhuijzen, I.K.},
+  \bibinfo{author}{van Maarseveen, N.}, \bibinfo{author}{Vermaas, K.},
+  \bibinfo{author}{Vlaemynck, B.}, \bibinfo{author}{Schepers, R.},
+  \bibinfo{author}{van~den Hof, S.}, \bibinfo{author}{Reusken, C.B.E.M.},
+  \bibinfo{author}{Wallinga, J.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Shorter serial intervals in {SARS-CoV-2} cases with
+  {O}micron {BA.1} variant compared with {D}elta variant, the {N}etherlands, 13
+  to 26 {D}ecember 2021}.
+\newblock \bibinfo{journal}{Eurosurveillance} \bibinfo{volume}{27},
+  \bibinfo{pages}{2200042}.
+\newblock \DOIprefix\doi{10.2807/1560-7917.ES.2022.27.6.2200042}.
+%Type = Article
+\bibitem[{Becker et~al.(1991)Becker, Watson and Carlin}]{becker1991method}
+\bibinfo{author}{Becker, N.G.}, \bibinfo{author}{Watson, L.F.},
+  \bibinfo{author}{Carlin, J.B.}, \bibinfo{year}{1991}.
+\newblock \bibinfo{title}{A method of non-parametric back-projection and its
+  application to {AIDS} data}.
+\newblock \bibinfo{journal}{Statistics in Medicine} \bibinfo{volume}{10},
+  \bibinfo{pages}{1527--1542}.
+\newblock \DOIprefix\doi{10.1002/sim.4780101005}.
+%Type = Article
+\bibitem[{Bergman et~al.(2020)Bergman, Sella, Agre and
+  Casadevall}]{bergman2020oscillations}
+\bibinfo{author}{Bergman, A.}, \bibinfo{author}{Sella, Y.},
+  \bibinfo{author}{Agre, P.}, \bibinfo{author}{Casadevall, A.},
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Oscillations in {U.S.} {COVID-19} incidence and
+  mortality data reflect diagnostic and reporting factors}.
+\newblock \bibinfo{journal}{mSystems} \bibinfo{volume}{5},
+  \bibinfo{pages}{e00544--20}.
+\newblock \DOIprefix\doi{10.1128/mSystems.00544-20}.
+%Type = Article
+\bibitem[{Bhatt et~al.(2023)Bhatt, Ferguson, Flaxman, Gandy, Mishra and
+  Scott}]{bhatt2023semi}
+\bibinfo{author}{Bhatt, S.}, \bibinfo{author}{Ferguson, N.},
+  \bibinfo{author}{Flaxman, S.}, \bibinfo{author}{Gandy, A.},
+  \bibinfo{author}{Mishra, S.}, \bibinfo{author}{Scott, J.A.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Semi-mechanistic {B}ayesian modelling of {COVID-19}
+  with renewal processes}.
+\newblock \bibinfo{journal}{Journal of the Royal Statistical Society Series A:
+  Statistics in Society} \bibinfo{volume}{186}, \bibinfo{pages}{601--615}.
+\newblock \DOIprefix\doi{10.1093/jrsssa/qnad030}.
+%Type = Article
+\bibitem[{Brockhaus et~al.(2023)Brockhaus, Wolffram, Stadler, Osthege, Mitra,
+  Littek, Krymova, Klesen, Huisman, Heyder et~al.}]{brockhaus2023why}
+\bibinfo{author}{Brockhaus, E.K.}, \bibinfo{author}{Wolffram, D.},
+  \bibinfo{author}{Stadler, T.}, \bibinfo{author}{Osthege, M.},
+  \bibinfo{author}{Mitra, T.}, \bibinfo{author}{Littek, J.M.},
+  \bibinfo{author}{Krymova, E.}, \bibinfo{author}{Klesen, A.J.},
+  \bibinfo{author}{Huisman, J.S.}, \bibinfo{author}{Heyder, S.}, et~al.,
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Why are different estimates of the effective
+  reproductive number so different? {A} case study on {COVID-19} in {G}ermany}.
+\newblock \bibinfo{journal}{PLoS Computational Biology} \bibinfo{volume}{19},
+  \bibinfo{pages}{e1011653}.
+\newblock \DOIprefix\doi{10.1371/journal.pcbi.1011653}.
+%Type = Article
+\bibitem[{Challen et~al.(2022)Challen, Brooks-Pollock, Tsaneva-Atanasova and
+  Danon}]{challen2022meta}
+\bibinfo{author}{Challen, R.}, \bibinfo{author}{Brooks-Pollock, E.},
+  \bibinfo{author}{Tsaneva-Atanasova, K.}, \bibinfo{author}{Danon, L.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Meta-analysis of the severe acute respiratory
+  syndrome coronavirus 2 serial intervals and the impact of parameter
+  uncertainty on the coronavirus disease 2019 reproduction number}.
+\newblock \bibinfo{journal}{Statistical Methods in Medical Research}
+  \bibinfo{volume}{31}, \bibinfo{pages}{1686--1703}.
+\newblock \DOIprefix\doi{10.1177/09622802211065159}.
+%Type = Article
+\bibitem[{Challen and Danon(2025)}]{challen2025instantaneous}
+\bibinfo{author}{Challen, R.}, \bibinfo{author}{Danon, L.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Instantaneous reproduction number estimation from
+  modelled incidence}.
+\newblock \bibinfo{journal}{medRxiv (preprint)}
+  \DOIprefix\doi{10.64898/2025.12.11.25342071}.
+%Type = Article
+\bibitem[{Conway and Mueller(2024)}]{conway2024joint}
+\bibinfo{author}{Conway, E.}, \bibinfo{author}{Mueller, I.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Joint estimation of the effective reproduction number
+  and daily incidence in the presence of aggregated and missing data}.
+\newblock \bibinfo{journal}{medRxiv (preprint)}
+  \DOIprefix\doi{10.1101/2024.06.06.24308584}.
+%Type = Article
+\bibitem[{Cori et~al.(2013)Cori, Ferguson, Fraser and Cauchemez}]{cori2013new}
+\bibinfo{author}{Cori, A.}, \bibinfo{author}{Ferguson, N.M.},
+  \bibinfo{author}{Fraser, C.}, \bibinfo{author}{Cauchemez, S.},
+  \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{A new framework and software to estimate time-varying
+  reproduction numbers during epidemics}.
+\newblock \bibinfo{journal}{American Journal of Epidemiology}
+  \bibinfo{volume}{178}, \bibinfo{pages}{1505--1512}.
+\newblock \DOIprefix\doi{10.1093/aje/kwt133}.
+%Type = Article
+\bibitem[{Cowling et~al.(2009)Cowling, Fang, Riley, Peiris and
+  Leung}]{cowling2009estimation}
+\bibinfo{author}{Cowling, B.J.}, \bibinfo{author}{Fang, V.J.},
+  \bibinfo{author}{Riley, S.}, \bibinfo{author}{Peiris, J.S.M.},
+  \bibinfo{author}{Leung, G.M.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{Estimation of the serial interval of influenza}.
+\newblock \bibinfo{journal}{Epidemiology} \bibinfo{volume}{20},
+  \bibinfo{pages}{344--347}.
+\newblock \DOIprefix\doi{10.1097/EDE.0b013e31819d1092}.
+%Type = Article
+\bibitem[{Dempster et~al.(1977)Dempster, Laird and Rubin}]{dempster1977maximum}
+\bibinfo{author}{Dempster, A.P.}, \bibinfo{author}{Laird, N.M.},
+  \bibinfo{author}{Rubin, D.B.}, \bibinfo{year}{1977}.
+\newblock \bibinfo{title}{Maximum likelihood from incomplete data via the {EM}
+  algorithm}.
+\newblock \bibinfo{journal}{Journal of the Royal Statistical Society Series B}
+  \bibinfo{volume}{39}, \bibinfo{pages}{1--22}.
+\newblock \DOIprefix\doi{10.1111/j.2517-6161.1977.tb01600.x}.
+%Type = Article
+\bibitem[{Eilers(2007)}]{eilers2007ill}
+\bibinfo{author}{Eilers, P.H.C.}, \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{Ill-posed problems with counts, the composite link
+  model and penalized likelihood}.
+\newblock \bibinfo{journal}{Statistical Modelling} \bibinfo{volume}{7},
+  \bibinfo{pages}{239--254}.
+\newblock \DOIprefix\doi{10.1177/1471082X0700700302}.
+%Type = Article
+\bibitem[{Eilers and Marx(1996)}]{eilers1996flexible}
+\bibinfo{author}{Eilers, P.H.C.}, \bibinfo{author}{Marx, B.D.},
+  \bibinfo{year}{1996}.
+\newblock \bibinfo{title}{Flexible smoothing with {B}-splines and penalties}.
+\newblock \bibinfo{journal}{Statistical Science} \bibinfo{volume}{11},
+  \bibinfo{pages}{89--121}.
+\newblock \DOIprefix\doi{10.1214/ss/1038425655}.
+%Type = Article
+\bibitem[{Flaxman et~al.(2020)Flaxman, Mishra, Gandy, Unwin, Mellan, Coupland,
+  Whittaker, Zhu, Berah, Eaton et~al.}]{flaxman2020estimating}
+\bibinfo{author}{Flaxman, S.}, \bibinfo{author}{Mishra, S.},
+  \bibinfo{author}{Gandy, A.}, \bibinfo{author}{Unwin, H.J.T.},
+  \bibinfo{author}{Mellan, T.A.}, \bibinfo{author}{Coupland, H.},
+  \bibinfo{author}{Whittaker, C.}, \bibinfo{author}{Zhu, H.},
+  \bibinfo{author}{Berah, T.}, \bibinfo{author}{Eaton, J.W.}, et~al.,
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Estimating the effects of non-pharmaceutical
+  interventions on {COVID-19} in {E}urope}.
+\newblock \bibinfo{journal}{Nature} \bibinfo{volume}{584},
+  \bibinfo{pages}{257--261}.
+\newblock \DOIprefix\doi{10.1038/s41586-020-2405-7}.
+%Type = Article
+\bibitem[{Fraser(2007)}]{fraser2007estimating}
+\bibinfo{author}{Fraser, C.}, \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{Estimating individual and household reproduction
+  numbers in an emerging epidemic}.
+\newblock \bibinfo{journal}{PLoS ONE} \bibinfo{volume}{2},
+  \bibinfo{pages}{e758}.
+\newblock \DOIprefix\doi{10.1371/journal.pone.0000758}.
+%Type = Article
+\bibitem[{Goldstein et~al.(2009)Goldstein, Dushoff, Ma, Plotkin, Earn and
+  Lipsitch}]{goldstein2009reconstructing}
+\bibinfo{author}{Goldstein, E.}, \bibinfo{author}{Dushoff, J.},
+  \bibinfo{author}{Ma, J.}, \bibinfo{author}{Plotkin, J.B.},
+  \bibinfo{author}{Earn, D.J.D.}, \bibinfo{author}{Lipsitch, M.},
+  \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{Reconstructing influenza incidence by deconvolution
+  of daily mortality time series}.
+\newblock \bibinfo{journal}{Proceedings of the National Academy of Sciences}
+  \bibinfo{volume}{106}, \bibinfo{pages}{21825--21829}.
+\newblock \DOIprefix\doi{10.1073/pnas.0902958106}.
+%Type = Article
+\bibitem[{Gostic et~al.(2020)Gostic, McGough, Baskerville, Abbott, Joshi,
+  Tedijanto, Kahn, Niehus, Hay, De~Salazar et~al.}]{gostic2020practical}
+\bibinfo{author}{Gostic, K.M.}, \bibinfo{author}{McGough, L.},
+  \bibinfo{author}{Baskerville, E.B.}, \bibinfo{author}{Abbott, S.},
+  \bibinfo{author}{Joshi, K.}, \bibinfo{author}{Tedijanto, C.},
+  \bibinfo{author}{Kahn, R.}, \bibinfo{author}{Niehus, R.},
+  \bibinfo{author}{Hay, J.A.}, \bibinfo{author}{De~Salazar, P.M.}, et~al.,
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Practical considerations for measuring the effective
+  reproductive number, {$R_t$}}.
+\newblock \bibinfo{journal}{PLoS Computational Biology} \bibinfo{volume}{16},
+  \bibinfo{pages}{e1008409}.
+\newblock \DOIprefix\doi{10.1371/journal.pcbi.1008409}.
+%Type = Misc
+\bibitem[{Gressani(2021)}]{gressani2021software}
+\bibinfo{author}{Gressani, O.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{EpiLPS}: a fast and flexible {B}ayesian tool for
+  estimating epidemiological parameters}.
+\newblock \bibinfo{howpublished}{Computer software}.
+\newblock \URLprefix \url{https://epilps.com/}.
+%Type = Article
+\bibitem[{Gressani et~al.(2023)Gressani, Faes and
+  Hens}]{gressani2023approximate}
+\bibinfo{author}{Gressani, O.}, \bibinfo{author}{Faes, C.},
+  \bibinfo{author}{Hens, N.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{An approximate {B}ayesian approach for estimation of
+  the instantaneous reproduction number under misreported epidemic data}.
+\newblock \bibinfo{journal}{Biometrical Journal} \bibinfo{volume}{65},
+  \bibinfo{pages}{2200024}.
+\newblock \DOIprefix\doi{10.1002/bimj.202200024}.
+%Type = Article
+\bibitem[{Gressani et~al.(2022)Gressani, Wallinga, Althaus, Hens and
+  Faes}]{gressani2022epilps}
+\bibinfo{author}{Gressani, O.}, \bibinfo{author}{Wallinga, J.},
+  \bibinfo{author}{Althaus, C.L.}, \bibinfo{author}{Hens, N.},
+  \bibinfo{author}{Faes, C.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{EpiLPS}: a fast and flexible {B}ayesian tool for
+  estimation of the time-varying reproduction number}.
+\newblock \bibinfo{journal}{PLoS Computational Biology} \bibinfo{volume}{18},
+  \bibinfo{pages}{e1010618}.
+\newblock \DOIprefix\doi{10.1371/journal.pcbi.1010618}.
+%Type = Article
+\bibitem[{Huisman et~al.(2022)Huisman, Scire, Angst, Li, Neher, Maathuis,
+  Bonhoeffer and Stadler}]{huisman2022estimation}
+\bibinfo{author}{Huisman, J.S.}, \bibinfo{author}{Scire, J.},
+  \bibinfo{author}{Angst, D.C.}, \bibinfo{author}{Li, J.},
+  \bibinfo{author}{Neher, R.A.}, \bibinfo{author}{Maathuis, M.H.},
+  \bibinfo{author}{Bonhoeffer, S.}, \bibinfo{author}{Stadler, T.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Estimation and worldwide monitoring of the effective
+  reproductive number of {SARS-CoV-2}}.
+\newblock \bibinfo{journal}{eLife} \bibinfo{volume}{11},
+  \bibinfo{pages}{e71345}.
+\newblock \DOIprefix\doi{10.7554/eLife.71345}.
+%Type = Misc
+\bibitem[{{Infectieradar}(2025)}]{infectieradar2025}
+\bibinfo{author}{{Infectieradar}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Infectieradar: online participatory surveillance
+  platform for infectious diseases}.
+\newblock \URLprefix \url{https://survey.infectieradar.be/welcome}.
+  \bibinfo{note}{accessed 28 May 2026}.
+%Type = Article
+\bibitem[{Iuliano et~al.(2018)Iuliano, Roguski, Chang, Muscatello, Palekar,
+  Tempia, Cohen, Gran, Schanzer, Cowling et~al.}]{iuliano2018estimates}
+\bibinfo{author}{Iuliano, A.D.}, \bibinfo{author}{Roguski, K.M.},
+  \bibinfo{author}{Chang, H.H.}, \bibinfo{author}{Muscatello, D.J.},
+  \bibinfo{author}{Palekar, R.}, \bibinfo{author}{Tempia, S.},
+  \bibinfo{author}{Cohen, C.}, \bibinfo{author}{Gran, J.M.},
+  \bibinfo{author}{Schanzer, D.}, \bibinfo{author}{Cowling, B.J.}, et~al.,
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{Estimates of global seasonal influenza-associated
+  respiratory mortality: a modelling study}.
+\newblock \bibinfo{journal}{The Lancet} \bibinfo{volume}{391},
+  \bibinfo{pages}{1285--1300}.
+\newblock \DOIprefix\doi{10.1016/S0140-6736(17)33293-2}.
+%Type = Article
+\bibitem[{Koppeschaar et~al.(2017)Koppeschaar, Colizza, Guerrisi, Turbelin,
+  Duggan, Edmunds, Kjels{\o}, Mexia, Moreno, Meloni
+  et~al.}]{koppeschaar2017influenzanet}
+\bibinfo{author}{Koppeschaar, C.E.}, \bibinfo{author}{Colizza, V.},
+  \bibinfo{author}{Guerrisi, C.}, \bibinfo{author}{Turbelin, C.},
+  \bibinfo{author}{Duggan, J.}, \bibinfo{author}{Edmunds, W.J.},
+  \bibinfo{author}{Kjels{\o}, C.}, \bibinfo{author}{Mexia, R.},
+  \bibinfo{author}{Moreno, Y.}, \bibinfo{author}{Meloni, S.}, et~al.,
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Influenzanet: citizens among 10 countries
+  collaborating to monitor influenza in {E}urope}.
+\newblock \bibinfo{journal}{JMIR Public Health and Surveillance}
+  \bibinfo{volume}{3}, \bibinfo{pages}{e66}.
+\newblock \DOIprefix\doi{10.2196/publichealth.7429}.
+%Type = Article
+\bibitem[{Lang and Brezger(2004)}]{lang2004bayesian}
+\bibinfo{author}{Lang, S.}, \bibinfo{author}{Brezger, A.},
+  \bibinfo{year}{2004}.
+\newblock \bibinfo{title}{Bayesian {P}-splines}.
+\newblock \bibinfo{journal}{Journal of Computational and Graphical Statistics}
+  \bibinfo{volume}{13}, \bibinfo{pages}{183--212}.
+\newblock \DOIprefix\doi{10.1198/1061860043010}.
+%Type = Article
+\bibitem[{Lee et~al.(2022)Lee, Durb{\'a}n, Ayma and Van~de
+  Kassteele}]{lee2022modeling}
+\bibinfo{author}{Lee, D.J.}, \bibinfo{author}{Durb{\'a}n, M.},
+  \bibinfo{author}{Ayma, D.}, \bibinfo{author}{Van~de Kassteele, J.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Modeling latent spatio-temporal disease incidence
+  using penalized composite link models}.
+\newblock \bibinfo{journal}{PLoS ONE} \bibinfo{volume}{17},
+  \bibinfo{pages}{e0263711}.
+\newblock \DOIprefix\doi{10.1371/journal.pone.0263711}.
+%Type = Article
+\bibitem[{Madewell et~al.(2023)Madewell, Yang, Longini, Halloran, Vespignani
+  and Dean}]{madewell2023rapid}
+\bibinfo{author}{Madewell, Z.J.}, \bibinfo{author}{Yang, Y.},
+  \bibinfo{author}{Longini, I.M.}, \bibinfo{author}{Halloran, M.E.},
+  \bibinfo{author}{Vespignani, A.}, \bibinfo{author}{Dean, N.E.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Rapid review and meta-analysis of serial intervals
+  for {SARS-CoV-2} {Delta} and {Omicron} variants}.
+\newblock \bibinfo{journal}{BMC Infectious Diseases} \bibinfo{volume}{23},
+  \bibinfo{pages}{429}.
+\newblock \DOIprefix\doi{10.1186/s12879-023-08407-5}.
+%Type = Article
+\bibitem[{Mazzoli et~al.(2025)Mazzoli, Gozzi, Hermans, Hens, Carstens, van
+  Hoek, Le~Hegaret, Guerrisi, Turbelin, Debin et~al.}]{mazzoli2025healthcare}
+\bibinfo{author}{Mazzoli, M.}, \bibinfo{author}{Gozzi, N.},
+  \bibinfo{author}{Hermans, L.}, \bibinfo{author}{Hens, N.},
+  \bibinfo{author}{Carstens, G.}, \bibinfo{author}{van Hoek, A.J.},
+  \bibinfo{author}{Le~Hegaret, A.}, \bibinfo{author}{Guerrisi, C.},
+  \bibinfo{author}{Turbelin, C.}, \bibinfo{author}{Debin, M.}, et~al.,
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Healthcare-seeking behavior and hidden
+  influenza-like-illness across the {COVID-19} pandemic: a multi-country
+  participatory surveillance study}.
+\newblock \bibinfo{journal}{medRxiv (preprint)}
+  \DOIprefix\doi{10.1101/2025.10.07.25337476}.
+%Type = Article
+\bibitem[{McDonald et~al.(2024)McDonald, van Hoek, Paolotti, Hooiveld, Meijer,
+  de~Lange, {Infectieradar team}, van Gageldonk-Lafeber and
+  Wallinga}]{mcdonald2024statistical}
+\bibinfo{author}{McDonald, S.A.}, \bibinfo{author}{van Hoek, A.J.},
+  \bibinfo{author}{Paolotti, D.}, \bibinfo{author}{Hooiveld, M.},
+  \bibinfo{author}{Meijer, A.}, \bibinfo{author}{de~Lange, M.},
+  \bibinfo{author}{{Infectieradar team}}, \bibinfo{author}{van
+  Gageldonk-Lafeber, A.}, \bibinfo{author}{Wallinga, J.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{A statistical modelling approach for determining the
+  cause of reported respiratory syndromes from internet-based participatory
+  surveillance when influenza virus and {SARS-CoV-2} are co-circulating}.
+\newblock \bibinfo{journal}{PLOS Digital Health} \bibinfo{volume}{3},
+  \bibinfo{pages}{e0000655}.
+\newblock \DOIprefix\doi{10.1371/journal.pdig.0000655}.
+%Type = Article
+\bibitem[{Nash et~al.(2026)Nash, Bhatia, Wardle, Cori and
+  Nouvellet}]{nash2026forecasting}
+\bibinfo{author}{Nash, R.K.}, \bibinfo{author}{Bhatia, S.},
+  \bibinfo{author}{Wardle, J.}, \bibinfo{author}{Cori, A.},
+  \bibinfo{author}{Nouvellet, P.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Forecasting {COVID-19} cases in {US} states using
+  reconstructed incidence data}.
+\newblock \bibinfo{journal}{PLoS ONE} \bibinfo{volume}{21},
+  \bibinfo{pages}{e0353983}.
+\newblock \DOIprefix\doi{10.1371/journal.pone.0353983}.
+%Type = Article
+\bibitem[{Nash et~al.(2023)Nash, Bhatt, Cori and
+  Nouvellet}]{nash2023estimating}
+\bibinfo{author}{Nash, R.K.}, \bibinfo{author}{Bhatt, S.},
+  \bibinfo{author}{Cori, A.}, \bibinfo{author}{Nouvellet, P.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Estimating the epidemic reproduction number from
+  temporally aggregated incidence data: a statistical modelling approach and
+  software tool}.
+\newblock \bibinfo{journal}{PLoS Computational Biology} \bibinfo{volume}{19},
+  \bibinfo{pages}{e1011439}.
+\newblock \DOIprefix\doi{10.1371/journal.pcbi.1011439}.
+%Type = Article
+\bibitem[{Nash et~al.(2022)Nash, Nouvellet and Cori}]{nash2022realtime}
+\bibinfo{author}{Nash, R.K.}, \bibinfo{author}{Nouvellet, P.},
+  \bibinfo{author}{Cori, A.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Real-time estimation of the epidemic reproduction
+  number: scoping review of the applications and challenges}.
+\newblock \bibinfo{journal}{PLOS Digital Health} \bibinfo{volume}{1},
+  \bibinfo{pages}{e0000052}.
+\newblock \DOIprefix\doi{10.1371/journal.pdig.0000052}.
+%Type = Article
+\bibitem[{van Noort et~al.(2015)van Noort, Code{\c{c}}o, Koppeschaar, van
+  Ranst, Paolotti and Gomes}]{vannoort2015ten}
+\bibinfo{author}{van Noort, S.P.}, \bibinfo{author}{Code{\c{c}}o, C.T.},
+  \bibinfo{author}{Koppeschaar, C.E.}, \bibinfo{author}{van Ranst, M.},
+  \bibinfo{author}{Paolotti, D.}, \bibinfo{author}{Gomes, M.G.M.},
+  \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Ten-year performance of {I}nfluenzanet: {ILI} time
+  series, risks, vaccine effects, and care-seeking behaviour}.
+\newblock \bibinfo{journal}{Epidemics} \bibinfo{volume}{13},
+  \bibinfo{pages}{28--36}.
+\newblock \DOIprefix\doi{10.1016/j.epidem.2015.05.001}.
+%Type = Article
+\bibitem[{Ogi-Gittins et~al.(2024)Ogi-Gittins, Hart, Song, Nash, Polonsky,
+  Cori, Hill and Thompson}]{ogigittins2024simulation}
+\bibinfo{author}{Ogi-Gittins, I.}, \bibinfo{author}{Hart, W.S.},
+  \bibinfo{author}{Song, J.}, \bibinfo{author}{Nash, R.K.},
+  \bibinfo{author}{Polonsky, J.}, \bibinfo{author}{Cori, A.},
+  \bibinfo{author}{Hill, E.M.}, \bibinfo{author}{Thompson, R.N.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{A simulation-based approach for estimating the
+  time-dependent reproduction number from temporally aggregated disease
+  incidence time series data}.
+\newblock \bibinfo{journal}{Epidemics} \bibinfo{volume}{47},
+  \bibinfo{pages}{100773}.
+\newblock \DOIprefix\doi{10.1016/j.epidem.2024.100773}.
+%Type = Article
+\bibitem[{Ogi-Gittins et~al.(2026)Ogi-Gittins, Steyn, Kaye, Hill and
+  Thompson}]{ogigittins2026robust}
+\bibinfo{author}{Ogi-Gittins, I.}, \bibinfo{author}{Steyn, N.},
+  \bibinfo{author}{Kaye, A.R.}, \bibinfo{author}{Hill, E.M.},
+  \bibinfo{author}{Thompson, R.N.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Robust estimation of the time-dependent reproduction
+  number in the presence of weekend reporting effects}.
+\newblock \bibinfo{journal}{BMC Global and Public Health} \bibinfo{volume}{4},
+  \bibinfo{pages}{48}.
+\newblock \DOIprefix\doi{10.1186/s44263-026-00280-z}.
+%Type = Article
+\bibitem[{Ogi-Gittins et~al.(2025)Ogi-Gittins, Steyn, Polonsky, Hart, Keita,
+  Ahuka-Mundeke, Hill and Thompson}]{ogigittins2025simulation}
+\bibinfo{author}{Ogi-Gittins, I.}, \bibinfo{author}{Steyn, N.},
+  \bibinfo{author}{Polonsky, J.}, \bibinfo{author}{Hart, W.S.},
+  \bibinfo{author}{Keita, M.}, \bibinfo{author}{Ahuka-Mundeke, S.},
+  \bibinfo{author}{Hill, E.M.}, \bibinfo{author}{Thompson, R.N.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Simulation-based inference of the time-dependent
+  reproduction number from temporally aggregated and under-reported disease
+  incidence time series data}.
+\newblock \bibinfo{journal}{Philosophical Transactions of the Royal Society A}
+  \bibinfo{volume}{383}, \bibinfo{pages}{20240412}.
+\newblock \DOIprefix\doi{10.1098/rsta.2024.0412}.
+%Type = Article
+\bibitem[{Paolotti et~al.(2014)Paolotti, Carnahan, Colizza, Eames, Edmunds,
+  Gomes, Koppeschaar, Rehn, Smallenburg, Turbelin et~al.}]{paolotti2014web}
+\bibinfo{author}{Paolotti, D.}, \bibinfo{author}{Carnahan, A.},
+  \bibinfo{author}{Colizza, V.}, \bibinfo{author}{Eames, K.},
+  \bibinfo{author}{Edmunds, J.}, \bibinfo{author}{Gomes, G.},
+  \bibinfo{author}{Koppeschaar, C.}, \bibinfo{author}{Rehn, M.},
+  \bibinfo{author}{Smallenburg, R.}, \bibinfo{author}{Turbelin, C.}, et~al.,
+  \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{Web-based participatory surveillance of infectious
+  diseases: the {I}nfluenzanet participatory surveillance experience}.
+\newblock \bibinfo{journal}{Clinical Microbiology and Infection}
+  \bibinfo{volume}{20}, \bibinfo{pages}{17--21}.
+\newblock \DOIprefix\doi{10.1111/1469-0691.12477}.
+%Type = Article
+\bibitem[{Parag(2021)}]{parag2021improved}
+\bibinfo{author}{Parag, K.V.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Improved estimation of time-varying reproduction
+  numbers at low case incidence and between epidemic waves}.
+\newblock \bibinfo{journal}{PLoS Computational Biology} \bibinfo{volume}{17},
+  \bibinfo{pages}{e1009347}.
+\newblock \DOIprefix\doi{10.1371/journal.pcbi.1009347}.
+%Type = Article
+\bibitem[{Pitzer et~al.(2021)Pitzer, Chitwood, Havumaki, Menzies, Perniciaro,
+  Warren, Weinberger and Cohen}]{pitzer2021impact}
+\bibinfo{author}{Pitzer, V.E.}, \bibinfo{author}{Chitwood, M.},
+  \bibinfo{author}{Havumaki, J.}, \bibinfo{author}{Menzies, N.A.},
+  \bibinfo{author}{Perniciaro, S.}, \bibinfo{author}{Warren, J.L.},
+  \bibinfo{author}{Weinberger, D.M.}, \bibinfo{author}{Cohen, T.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{The impact of changes in diagnostic testing practices
+  on estimates of {COVID-19} transmission in the {United States}}.
+\newblock \bibinfo{journal}{American Journal of Epidemiology}
+  \bibinfo{volume}{190}, \bibinfo{pages}{1908--1917}.
+\newblock \DOIprefix\doi{10.1093/aje/kwab089}.
+%Type = Manual
+\bibitem[{{R Core Team}(2024)}]{rcoreteam2024}
+\bibinfo{author}{{R Core Team}}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{R: A Language and Environment for Statistical
+  Computing}.
+\newblock \bibinfo{organization}{R Foundation for Statistical Computing}.
+  \bibinfo{address}{Vienna, Austria}.
+\newblock \URLprefix \url{https://www.R-project.org}.
+%Type = Article
+\bibitem[{Rizzi et~al.(2015)Rizzi, Gampe and Eilers}]{rizzi2015efficient}
+\bibinfo{author}{Rizzi, S.}, \bibinfo{author}{Gampe, J.},
+  \bibinfo{author}{Eilers, P.H.C.}, \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Efficient estimation of smooth distributions from
+  coarsely grouped data}.
+\newblock \bibinfo{journal}{American Journal of Epidemiology}
+  \bibinfo{volume}{182}, \bibinfo{pages}{138--147}.
+\newblock \DOIprefix\doi{10.1093/aje/kwv020}.
+%Type = Article
+\bibitem[{Roberts and Tweedie(1996)}]{roberts1996exponential}
+\bibinfo{author}{Roberts, G.O.}, \bibinfo{author}{Tweedie, R.L.},
+  \bibinfo{year}{1996}.
+\newblock \bibinfo{title}{Exponential convergence of {L}angevin distributions
+  and their discrete approximations}.
+\newblock \bibinfo{journal}{Bernoulli} \bibinfo{volume}{2},
+  \bibinfo{pages}{341--363}.
+\newblock \DOIprefix\doi{10.2307/3318418}.
+%Type = Article
+\bibitem[{Smit et~al.(2025)Smit, Carstens, Han, Bulsink, de~Bakker, Elahi, van
+  Gageldonk-Lafeber, van~den Hof, Eggink and van Hoek}]{smit2025flexible}
+\bibinfo{author}{Smit, T.}, \bibinfo{author}{Carstens, G.},
+  \bibinfo{author}{Han, W.}, \bibinfo{author}{Bulsink, K.},
+  \bibinfo{author}{de~Bakker, J.}, \bibinfo{author}{Elahi, M.},
+  \bibinfo{author}{van Gageldonk-Lafeber, R.}, \bibinfo{author}{van~den Hof,
+  S.}, \bibinfo{author}{Eggink, D.}, \bibinfo{author}{van Hoek, A.J.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Flexible and scalable participatory syndromic and
+  virological surveillance for respiratory infections: our experiences in {The
+  Netherlands}}.
+\newblock \bibinfo{journal}{PLoS ONE} \bibinfo{volume}{20},
+  \bibinfo{pages}{e0303230}.
+\newblock \DOIprefix\doi{10.1371/journal.pone.0303230}.
+%Type = Article
+\bibitem[{Steyn and Parag(2025)}]{steyn2025robust}
+\bibinfo{author}{Steyn, N.}, \bibinfo{author}{Parag, K.V.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Robust uncertainty quantification in popular
+  estimators of the instantaneous reproduction number}.
+\newblock \bibinfo{journal}{American Journal of Epidemiology}
+  \bibinfo{volume}{194}, \bibinfo{pages}{3355--3363}.
+\newblock \DOIprefix\doi{10.1093/aje/kwaf165}.
+%Type = Article
+\bibitem[{Sumalinab et~al.(2024)Sumalinab, Gressani, Hens and
+  Faes}]{sumalinab2024efficient}
+\bibinfo{author}{Sumalinab, B.}, \bibinfo{author}{Gressani, O.},
+  \bibinfo{author}{Hens, N.}, \bibinfo{author}{Faes, C.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{An efficient approach to nowcasting the time-varying
+  reproduction number}.
+\newblock \bibinfo{journal}{Epidemiology} \bibinfo{volume}{35},
+  \bibinfo{pages}{512--516}.
+\newblock \DOIprefix\doi{10.1097/EDE.0000000000001744}.
+%Type = Article
+\bibitem[{Sumalinab et~al.(2025)Sumalinab, Gressani, Hens and
+  Faes}]{sumalinab2025bayesian}
+\bibinfo{author}{Sumalinab, B.}, \bibinfo{author}{Gressani, O.},
+  \bibinfo{author}{Hens, N.}, \bibinfo{author}{Faes, C.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{B}ayesian nowcasting with {L}aplacian-{P}-splines}.
+\newblock \bibinfo{journal}{Journal of Computational and Graphical Statistics}
+  \bibinfo{volume}{34}, \bibinfo{pages}{718--728}.
+\newblock \DOIprefix\doi{10.1080/10618600.2024.2395414}.
+%Type = Article
+\bibitem[{Thacker and Berkelman(1988)}]{thacker1988public}
+\bibinfo{author}{Thacker, S.B.}, \bibinfo{author}{Berkelman, R.L.},
+  \bibinfo{year}{1988}.
+\newblock \bibinfo{title}{Public health surveillance in the {United States}}.
+\newblock \bibinfo{journal}{Epidemiologic Reviews} \bibinfo{volume}{10},
+  \bibinfo{pages}{164--190}.
+\newblock \DOIprefix\doi{10.1093/oxfordjournals.epirev.a036021}.
+%Type = Article
+\bibitem[{Thompson et~al.(2019)Thompson, Stockwin, van Gaalen, Polonsky,
+  Kamvar, Demarsh, Dahlqwist, Li, Miguel, Jombart
+  et~al.}]{thompson2019improved}
+\bibinfo{author}{Thompson, R.N.}, \bibinfo{author}{Stockwin, J.E.},
+  \bibinfo{author}{van Gaalen, R.D.}, \bibinfo{author}{Polonsky, J.A.},
+  \bibinfo{author}{Kamvar, Z.N.}, \bibinfo{author}{Demarsh, P.A.},
+  \bibinfo{author}{Dahlqwist, E.}, \bibinfo{author}{Li, S.},
+  \bibinfo{author}{Miguel, E.}, \bibinfo{author}{Jombart, T.}, et~al.,
+  \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Improved inference of time-varying reproduction
+  numbers during infectious disease outbreaks}.
+\newblock \bibinfo{journal}{Epidemics} \bibinfo{volume}{29},
+  \bibinfo{pages}{100356}.
+\newblock \DOIprefix\doi{10.1016/j.epidem.2019.100356}.
+%Type = Article
+\bibitem[{Vink et~al.(2014)Vink, Bootsma and Wallinga}]{vink2014serial}
+\bibinfo{author}{Vink, M.A.}, \bibinfo{author}{Bootsma, M.C.J.},
+  \bibinfo{author}{Wallinga, J.}, \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{Serial intervals of respiratory infectious diseases:
+  a systematic review and analysis}.
+\newblock \bibinfo{journal}{American Journal of Epidemiology}
+  \bibinfo{volume}{180}, \bibinfo{pages}{865--875}.
+\newblock \DOIprefix\doi{10.1093/aje/kwu209}.
+%Type = Article
+\bibitem[{Wallinga and Lipsitch(2007)}]{wallinga2007generation}
+\bibinfo{author}{Wallinga, J.}, \bibinfo{author}{Lipsitch, M.},
+  \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{How generation intervals shape the relationship
+  between growth rates and reproductive numbers}.
+\newblock \bibinfo{journal}{Proceedings of the Royal Society B: Biological
+  Sciences} \bibinfo{volume}{274}, \bibinfo{pages}{599--604}.
+\newblock \DOIprefix\doi{10.1098/rspb.2006.3754}.
+%Type = Article
+\bibitem[{Wallinga and Teunis(2004)}]{wallinga2004different}
+\bibinfo{author}{Wallinga, J.}, \bibinfo{author}{Teunis, P.},
+  \bibinfo{year}{2004}.
+\newblock \bibinfo{title}{Different epidemic curves for severe acute
+  respiratory syndrome reveal similar impacts of control measures}.
+\newblock \bibinfo{journal}{American Journal of Epidemiology}
+  \bibinfo{volume}{160}, \bibinfo{pages}{509--516}.
+\newblock \DOIprefix\doi{10.1093/aje/kwh255}.
+
+\end{thebibliography}

@@ -1,0 +1,47 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Background and motivation}
+\label{sec:background}
+
+Infectious diseases continue to pose significant challenges to public health worldwide, as illustrated by the COVID-19 pandemic that emerged in late 2019 and had major consequences for public health, healthcare systems, social life and economic activity over the subsequent years. Beyond such acute events, seasonal respiratory infections, including influenza and influenza-like illness (ILI), impose substantial annual burdens on healthcare systems and economies; seasonal influenza alone causes considerable respiratory mortality worldwide \citep{iuliano2018estimates}. Effective control of infectious diseases relies on timely and accurate surveillance: the systematic collection, analysis and interpretation of health-related data to inform public health action \citep{thacker1988public}.
+
+In this context, a central quantity of interest is the time-varying reproduction number, $\Rt$, which represents the average number of secondary infections produced by a typical infectious individual at time $t$. When $\Rt>1$ the epidemic is growing, when $\Rt<1$ it is declining, and $\Rt=1$ corresponds to a stable epidemic. Real-time estimation of $\Rt$ has become a cornerstone of pandemic preparedness and response. In particular, it provides decision-makers with quantitative evidence on the impact of non-pharmaceutical interventions, the effectiveness of vaccination campaigns and the trajectory of epidemic waves \citep{cori2013new,flaxman2020estimating,gostic2020practical}. Consequently, several systems have published regularly updated estimates for many countries \citep{abbott2020estimating,huisman2022estimation}.
+
+Estimating $\Rt$ in real time usually requires daily incidence data and a reasonable characterisation of the serial interval, which is the time between symptom onset in a primary case and symptom onset in a secondary case directly infected by the primary case \citep{vink2014serial}. The standard renewal equation framework \citep{fraser2007estimating} relates daily incidence to past incidence weighted by the serial interval distribution and the reproduction number. It is the basis for several widely used estimation methods, including EpiEstim \citep{cori2013new,thompson2019improved} and the more recent Bayesian framework EpiLPS \citep{gressani2022epilps}.
+
+\subsection{The challenge of temporal aggregation}
+\label{sec:aggregation}
+
+Despite the methodological advances in $\Rt$ estimation, a persistent practical obstacle is the resolution of the available surveillance data \citep{nash2023estimating}. Many surveillance systems collect or report case counts at weekly or monthly intervals rather than daily. There are several reasons for this temporal aggregation:
+\begin{enumerate}
+  \item \emph{Reduced reporting burden.} Weekly reporting requires less frequent data submission from clinics, laboratories and participants.
+  \item \emph{Smoothing of weekday effects.} Daily case counts often exhibit systematic patterns related to testing availability, weekend effects and reporting delays \citep{bergman2020oscillations}. Weekly aggregation can mitigate some of these artefacts \citep{nash2023estimating,ogigittins2026robust}.
+  \item \emph{Privacy and confidentiality.} Aggregated data may be easier to share without compromising individual-level privacy.
+  \item \emph{Operational practicality.} Many surveillance protocols, including that of the Infectieradar platform, are designed around weekly questionnaires.
+\end{enumerate}
+
+While temporal aggregation has these advantages, it also imposes a significant analytical limitation. Methods that require daily incidence as input cannot be applied directly to weekly data, and commonly used methods can be unreliable when the timescale of transmission is shorter than that of data recording \citep{ogigittins2024simulation}. Naive approaches, such as dividing weekly counts evenly across the seven days of the week, ignore the underlying transmission dynamics and can lead to biased $\Rt$ estimates with overly narrow uncertainty bounds. More sophisticated approaches that explicitly model the relationship between observed weekly aggregates and unobserved daily dynamics are therefore needed.
+
+The Infectieradar platform illustrates this situation. Its questionnaires ask participants for symptom dates, so daily onset information may exist at the source, but the data available for this study were weekly totals. This raises the question of how much can be learned about transmission when the analyst receives only such totals.
+
+To address this problem, \citet{nash2023estimating} proposed an expectation--maximisation (EM) algorithm for reconstructing daily incidence from temporally aggregated case data. The algorithm uses the renewal equation as a generative model and iteratively refines daily estimates so that they are consistent with both the observed totals and the implied transmission dynamics. Alternatively, related approaches estimate $\Rt$ from aggregated data directly \citep{ogigittins2024simulation,ogigittins2025simulation,conway2024joint}; we review them in Section~\ref{sec:related}.
+
+\subsection{The Infectieradar platform}
+\label{sec:infectieradar}
+
+Infectieradar \citep{infectieradar2025} is a Belgian online participatory surveillance system that collects symptom-related data on infectious diseases through voluntary weekly self-reporting. Participants register on the platform and complete weekly symptom questionnaires, providing information on respiratory and other symptoms, testing behaviour, healthcare use and social factors. Comparable participatory systems operate in other European countries \citep{paolotti2014web,koppeschaar2017influenzanet}. The data contribute to scientific research on infectious diseases and support near-real-time monitoring of various pathogens, including influenza, COVID-19 and other respiratory infections.
+
+Each weekly observation in our data includes the number of participants reporting in that week and the number of disease-specific cases. Although weekly resolution is sufficient to monitor seasonal patterns, estimating $\Rt$ with the renewal equation requires daily incidence, which we reconstruct.
+
+\subsection{Objectives}
+\label{sec:objectives}
+
+In this paper, we present and evaluate a two-step approach in which daily incidence is first reconstructed from weekly counts and then used to estimate $\Rt$ with EpiLPS. More specifically, the objectives are:
+\begin{enumerate}
+  \item to describe the reconstruction algorithm, including its assumptions and its behaviour at the start of a series;
+  \item to assess by simulation how closely $\Rt$ estimates from reconstructed incidence match those from true daily incidence; and
+  \item to apply the approach to weekly COVID-19 and ILI data and examine its sensitivity to the serial interval.
+\end{enumerate}
+
+The remainder of this paper is organised as follows. Section~\ref{sec:related} reviews related work on the estimation of $\Rt$, temporally aggregated incidence, the reconstruction of latent incidence and participatory surveillance. Section~\ref{sec:methods} describes the methodology, including the renewal equation, the serial interval distributions, the EM algorithm for daily reconstruction and the EpiLPS framework. Section~\ref{sec:simulation} presents the simulation study, in which the approach is evaluated for COVID-19 and influenza A under three epidemic scenarios. Section~\ref{sec:application} applies the approach to weekly COVID-19 and ILI data from Infectieradar and examines the sensitivity of the results to the serial interval. Section~\ref{sec:discussion} discusses the findings, their epidemiological interpretation, the limitations of the study and directions for future research. Finally, Section~\ref{sec:conclusion} concludes the paper.

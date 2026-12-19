@@ -1,0 +1,135 @@
+\section{Results}\label{sec:results}
+
+\subsection{Study population and sample size}
+
+The public GUSTO-I dataset comprised \NTrial{} patients, of whom \NTrialDeaths{} (\PctTrialEvents) died within 30 days. The validation cohort included \NVal{} patients (\NValDeaths{} deaths, \PctValEvents), and the case-study development cohort \NDev{} patients, of whom \NDevDeaths{} (\PctDevEvents) died (Fig.~\ref{fig:flow}). As expected from random sampling, the two cohorts had very similar characteristics (Table~\ref{tab:descriptives}).
+
+The sample size calculation highlights the limitations of the case-study cohort. According to the criteria of \citet{riley2020samplesize}, the development of a model with \NParams{} parameters would have required at least \PmssN{} patients, including approximately \PmssEvents{} events. The case-study cohort, by contrast, provides \EPP{} events per parameter, and the expected shrinkage factor for a model of this size is \ExpShrink; substantial overfitting is therefore to be expected for an unpenalised model.
+
+\begin{table*}[t]
+\centering
+\caption{Characteristics of the case-study development cohort and the validation cohort. IQR: interquartile range; MI: myocardial infarction; CABG: coronary artery bypass grafting.}
+\label{tab:descriptives}
+\small
+\resulttable{tab_descriptives}
+\end{table*}
+
+\subsection{Performance in new patients (RQ1)}
+
+Table~\ref{tab:performance} compares the apparent, cross-validated and external performance of the eight models developed in the case-study cohort. In the validation cohort, the AUCs ranged from \AUCextMin{} (\AUCextWorst) to \AUCextMax{} (\AUCextBest). Apart from $k$-nearest neighbours, all models discriminated similarly: logistic regression, ridge and LASSO achieved external AUCs of \AUCextLR, \AUCextRidge{} and \AUCextLasso, respectively, compared with \AUCextRF{} for random forest and \AUCextGBM{} for gradient boosting. Hence, the best machine-learning model, \BestMLExt, performed on a par with the best penalised model, \BestPenExt{} (difference in AUC \AUCdiffExt). The ROC curves in Fig.~\ref{fig:roc} illustrate these results: the curves of all models except $k$-nearest neighbours largely overlap.
+
+\begin{table*}[t]
+\centering
+\caption{Performance of the eight models developed in the case-study cohort: apparent performance, internal performance estimated by repeated 10-fold cross-validation (CV) in the development cohort, and external performance in the validation cohort. CITL: calibration-in-the-large (ideal value 0); calibration slope: ideal value 1; scaled Brier: Brier score relative to a model that assigns the overall event rate to every patient (higher values indicate better performance).}
+\label{tab:performance}
+\small
+\resulttable{tab_performance}
+\end{table*}
+
+\begin{figure}[tbp]
+\centering
+\resultfigure{fig_roc}{\columnwidth}
+\caption{Receiver operating characteristic curves of the eight models developed in the case-study cohort, in the validation cohort. The dashed line corresponds to random prediction.}
+\label{fig:roc}
+\end{figure}
+
+Calibration in new patients distinguished the models more clearly than discrimination (Fig.~\ref{fig:calibration}). The external calibration slopes ranged from \SlopeextMin{} to \SlopeextMax. Gradient boosting (\SlopeextGBM) and random forest (\SlopeextRF) were close to the ideal value, whereas unpenalised logistic regression (\SlopeextLR) and LDA (\SlopeextLDA) produced predictions that were somewhat too extreme. Naive Bayes (\SlopeextNB) and $k$-nearest neighbours (\SlopeextKNN) were poorly calibrated, and naive Bayes, moreover, systematically overestimated the risk of death (CITL \CITLextNB). Ridge and LASSO, in contrast, produced predictions that were too moderate (slopes \SlopeextRidge{} and \SlopeextLasso): in this particular cohort, the cross-validated penalty shrank the coefficients too strongly. This was not a systematic property of the penalised models, however, since across the \SimReps{} simulated development samples of the same size, the median external slope of LASSO was \LCSlopedevLasso, and slopes as high as that of the case-study model occurred only rarely (Section~\ref{sec:res-learning}). Overall, the scaled Brier score in the validation cohort was highest for logistic regression (\sBrierextLR) and negative for naive Bayes and $k$-nearest neighbours, which therefore performed worse than a model that assigns the average risk to every patient.
+
+\begin{figure*}[t]
+\centering
+\resultfigure{fig_calibration}{\textwidth}
+\caption{Calibration curves of the eight models developed in the case-study cohort: internal curves based on out-of-fold predictions from repeated 10-fold cross-validation in the development cohort, and external curves in the validation cohort. The dotted line represents perfect calibration. Curves are shown for predicted risks up to 50\%, a range that covers most patients.}
+\label{fig:calibration}
+\end{figure*}
+
+Decision curve analysis in the validation cohort (Fig.~\ref{fig:dca}) showed that logistic regression, LASSO, random forest and gradient boosting provided a higher net benefit than both default strategies over practically the entire range of thresholds, with only small differences between them. At a threshold equal to the event rate of the development cohort (\ThrPrev), the LASSO model identified \SensPrevLasso{} of the patients who died, with a specificity of \SpecPrevLasso; Table~\ref{tab:classification} in \ref{app:details} reports the classification performance of all models.
+
+\begin{figure}[tbp]
+\centering
+\resultfigure{fig_dca}{\columnwidth}
+\caption{Decision curves in the validation cohort for logistic regression, LASSO, random forest and gradient boosting developed in the case-study cohort, compared with classifying all patients or no patient as high risk.}
+\label{fig:dca}
+\end{figure}
+
+\subsection{Accuracy of internal validation (RQ2)}
+
+In the case-study cohort, all internal estimates deviated noticeably from the true performance (Table~\ref{tab:performance}). The apparent AUCs overestimated the external AUCs for every model, most strongly for random forest (\AUCappRF) and $k$-nearest neighbours (\AUCappKNN). Repeated cross-validation, in contrast, underestimated the external AUC for all eight models in this cohort, by up to \CVErrMaxAUC{} for \CVErrMaxAUCModel. The bootstrap optimism correction yielded AUCs of \AUCbootRF{} for random forest and \AUCbootKNN{} for $k$-nearest neighbours, far above their external values of \AUCextRF{} and \AUCextKNN{} (Table~\ref{tab:bootstrap} in \ref{app:details}).
+
+The simulation study shows that these deviations reflect both random error and systematic bias (Table~\ref{tab:ivaccuracy} and Fig.~\ref{fig:ivaccuracy}). Across \IVReps{} development samples of \NDev{} patients, the apparent AUC was optimistic for all models, with a mean error of \IVbiasAppLR{} for logistic regression and \IVbiasAppRF{} for random forest. A single 70/30 split and 10-fold cross-validation were nearly unbiased but slightly pessimistic, as expected for models developed on part of the data, with mean errors between \IVbiasSplitLR{} and \IVbiasSplitKNN{} for the split and between \IVbiasCVLasso{} and \IVbiasCVKNN{} for cross-validation. However, the single split was considerably less precise: for logistic regression, for example, its root mean squared error was \IVrmseSplitLR, compared with \IVrmseCVLR{} for cross-validation. The bootstrap optimism correction was the most accurate strategy for logistic regression (mean error \IVbiasBootLR, root mean squared error \IVrmseBootLR) and LASSO (\IVbiasBootLasso{} and \IVrmseBootLasso), but it was strongly optimistic for $k$-nearest neighbours (mean error \IVbiasBootKNN) and random forest (\IVbiasBootRF), and moderately optimistic for gradient boosting (\IVbiasBootGBM). The same pattern appeared for the calibration slope: cross-validation estimated the slope with a median error close to zero for all models, whereas the bootstrap estimates were meaningless for random forest and clearly biased for $k$-nearest neighbours and gradient boosting.
+
+\begin{table*}[t]
+\centering
+\caption{Accuracy of internal validation strategies in \IVReps{} development samples of \NDev{} patients, relative to the true performance of the same models in the validation cohort. Mean error: average of the estimated minus the true value; a positive value indicates optimism. The bootstrap correction used \BIV{} bootstrap samples per development sample.}
+\label{tab:ivaccuracy}
+\small
+\resulttable{tab_internal_accuracy}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\resultfigure{fig_internal_accuracy}{\textwidth}
+\caption{Error of internal validation strategies in \IVReps{} development samples of \NDev{} patients: estimated minus true AUC (top) and calibration slope (bottom), where the true value is the performance of the same model in the validation cohort. The dashed lines indicate no error. Slope errors outside the range $-1.5$ to 1.5 are not shown.}
+\label{fig:ivaccuracy}
+\end{figure*}
+
+The variability of a single split is also visible in the case study. Fig.~\ref{fig:split} shows the distribution of the test-set AUCs and calibration slopes across \NSplit{} random 70/30 splits of the case-study cohort. For the LASSO model, the test-set AUC ranged from \SplitAUCLoLasso{} to \SplitAUCHiLasso{} (2.5th to 97.5th percentile), and the calibration slope from \SplitSlopeLoLasso{} to \SplitSlopeHiLasso; the corresponding AUC ranges were \SplitAUCLoLR--\SplitAUCHiLR{} for logistic regression and \SplitAUCLoGBM--\SplitAUCHiGBM{} for gradient boosting (Table~\ref{tab:variability}). Consequently, the ranking of the methods changed from split to split: \SplitWinnersWord{} of the eight methods achieved the highest test-set AUC in at least one split, and \AUCcvBest, which performed best under cross-validation, did so in only \SplitWinBestN{} of the \NSplit{} splits (\SplitWinBestPct). Moreover, ranking by discrimination alone can be misleading: naive Bayes, the best model according to the cross-validated AUC, was among the worst calibrated models.
+
+\begin{figure*}[t]
+\centering
+\resultfigure{fig_split_variability}{\textwidth}
+\caption{Test-set AUC (left) and calibration slope (right) across \NSplit{} random 70/30 splits of the case-study cohort. Boxes show the interquartile range; red diamonds mark the estimates from repeated 10-fold cross-validation, and blue bars the external performance in the validation cohort. The dashed line represents perfect calibration.}
+\label{fig:split}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Variability and stability of the eight models in the case-study cohort: 95\% range (2.5th--97.5th percentile) of the test-set AUC and calibration slope across \NSplit{} random 70/30 splits; mean absolute prediction error (MAPE) between the bootstrap models and the original model, and its 95th percentile across patients.}
+\label{tab:variability}
+\small
+\resulttable{tab_variability}
+\end{table*}
+
+\subsection{Model stability (RQ3)}
+
+Only \SelAlwaysWord{} predictors, namely \SelAlwaysNames, were selected in at least 95\% of the \NBoot{} bootstrap LASSO models, whereas the selection frequencies of the remaining predictors ranged from \SelOtherMin{} to \SelOtherMax{} (Fig.~\ref{fig:selection}). The number of selected predictors varied from \SelSizeMin{} to \SelSizeMax{} (median \SelSizeMed), and the \NBoot{} bootstrap models contained \SelSetsN{} different combinations of predictors; in other words, almost every bootstrap sample produced a different model.
+
+\begin{figure}[tbp]
+\centering
+\resultfigure{fig_selection}{\columnwidth}
+\caption{Proportion of the \NBoot{} bootstrap samples of the case-study cohort in which the LASSO selected each predictor.}
+\label{fig:selection}
+\end{figure}
+
+The prediction instability plots in Fig.~\ref{fig:instability} compare, for each patient, the risks predicted by the bootstrap models with the risk predicted by the model developed on the full development cohort. The MAPE was lowest for ridge (\MAPERidge) and LASSO (\MAPELasso), followed by logistic regression (\MAPELR), random forest (\MAPERF) and gradient boosting (\MAPEGBM), and it was highest for $k$-nearest neighbours (\MAPEKNN). For LASSO, the MAPE corresponds to \MAPELassoRel{} of the average risk of \PctDevEvents, and for 5\% of the patients the mean absolute difference exceeded \MAPEhiLasso; for random forest and gradient boosting, this 95th percentile reached \MAPEhiRF{} and \MAPEhiGBM, respectively. As the plots show, the instability was largest among patients with a high predicted risk, for whom accurate predictions matter most.
+
+\begin{figure*}[t]
+\centering
+\resultfigure{fig_instability}{\textwidth}
+\caption{Prediction instability plots for the case-study cohort. Each point compares the risk predicted for a patient by a bootstrap model ($y$-axis) with the risk predicted by the model developed on the full development cohort ($x$-axis), for 200 bootstrap samples. The red line represents perfect agreement.}
+\label{fig:instability}
+\end{figure*}
+
+\subsection{Learning curves (RQ4)}\label{sec:res-learning}
+
+Fig.~\ref{fig:learning} and Table~\ref{tab:learning} in \ref{app:details} show the median external performance across the \SimReps{} development samples of each size. Discrimination improved with sample size for all models, but the differences between them remained small, with the exception of $k$-nearest neighbours, which lagged behind at every size (median AUC \LCAUClargeKNN{} with \SimSizeMax{} patients). A machine-learning method achieved the highest median AUC only at the smallest size, where random forest reached \LCAUCsmallRF{} compared with \LCAUCsmallRidge{} for ridge regression, and at the largest size, where gradient boosting exceeded the best penalised model by only \DiffLarge. Between 400 and 3{,}200 patients, penalised regression achieved the highest median AUC, together with naive Bayes at 800 patients. Unpenalised logistic regression discriminated poorly in the smallest samples (median AUC \LCAUCsmallLR{} with \SimSizeMin{} patients) but approached the penalised models from about 1{,}600 patients onwards.
+
+\begin{figure*}[t]
+\centering
+\resultfigure{fig_learning}{\textwidth}
+\caption{Learning curves: median AUC (left) and calibration slope (right) in the validation cohort of models developed in \SimReps{} random development samples of each size. The horizontal axis is on a logarithmic scale.}
+\label{fig:learning}
+\end{figure*}
+
+Calibration revealed larger differences. The median calibration slope of unpenalised logistic regression increased from \LCSlopesmallLR{} with \SimSizeMin{} patients to \LCSlopelargeLR{} with \SimSizeMax{} patients, reflecting the gradual disappearance of overfitting; at \NDev{} patients, its median slope of \LCSlopedevLR{} closely matched the expected shrinkage factor of \ExpShrink{} derived from the sample size calculation. LASSO, ridge regression, random forest and gradient boosting were reasonably calibrated at all sizes, with median slopes between \LCSlopesmallRF{} and \LCSlopesmallRidge, whereas LDA, naive Bayes and $k$-nearest neighbours remained poorly calibrated even with \SimSizeMax{} patients (median slopes \LCSlopelargeLDA, \LCSlopelargeNB{} and \LCSlopelargeKNN). Finally, the median number of non-zero LASSO coefficients increased from \NselSmall{} with \SimSizeMin{} patients to \NselLarge{} of the \NParams{} candidate parameters with \SimSizeMax{} patients.
+
+\subsection{Final model}
+
+Table~\ref{tab:final} presents the final LASSO model developed in the case-study cohort, which retained \LassoNSelected{} of the \NParams{} candidate parameters, together with the odds ratios from the unpenalised logistic regression model. In the validation cohort, this model achieved an AUC of \AUCextLasso{} and a calibration slope of \SlopeextLasso. For a new patient, the predicted risk of death within 30 days is given by $p = 1/\{1+\exp(-\eta)\}$, where the linear predictor $\eta$ is the sum of the intercept and the products of the coefficients and the patient's predictor values, coded as in Table~\ref{tab:final}. The final model included age, Killip class, heart rate and anterior infarct location, which are among the principal predictors identified in GUSTO-I \citep{lee1995}, but not systolic blood pressure, which was selected in only part of the bootstrap samples (Fig.~\ref{fig:selection}).
+
+\begin{table*}[t]
+\centering
+\caption{Final LASSO model developed in the case-study cohort and, for comparison, odds ratios (OR) with 95\% confidence intervals (CI) from unpenalised logistic regression (LR). Continuous predictors are expressed per unit (years, mmHg, beats per minute, cm, kg and leads). Predictors not selected by the LASSO have a coefficient of zero.}
+\label{tab:final}
+\small
+\resulttable{tab_final_model}
+\end{table*}

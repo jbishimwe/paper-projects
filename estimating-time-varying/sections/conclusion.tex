@@ -1,0 +1,8 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we presented and evaluated a two-step approach for estimating the time-varying reproduction number from weekly aggregated surveillance data. First, daily incidence was reconstructed from weekly counts with an EM algorithm based on the renewal equation. Subsequently, the reconstructed series was analysed with the Bayesian framework EpiLPS to obtain estimates of $\Rt$ with credible intervals.
+
+The simulation study demonstrated that, after an initial period of $K+7$ days, estimates based on reconstructed incidence closely followed those based on true daily incidence, while the credible intervals retained good coverage. Furthermore, the application to Infectieradar data showed that $\Rt$ remained close to 1 for both COVID-19 and ILI. For both diseases, periods of growth alternated with periods of decline, and their timing was robust to the assumed serial interval.
+
+Taken together, these findings indicate that weekly counts contain sufficient information to monitor sustained changes in transmission, without any modification of existing data collection. Nevertheless, the reconstructed daily series remains model-based, and the credible intervals are conditional on it. Future research should therefore focus on propagating the reconstruction uncertainty into the estimates of $\Rt$ and on comparing the approach with alternative methods, such as penalised composite link models.

@@ -1,0 +1,105 @@
+% Text lives in sections/, figures in figures/, numbers and tables in results/.
+% Every number in the text comes from scripts/analysis.R, which writes
+% results/numbers.tex, results/tab_*.tex and figures/fig_*.pdf.
+% Build: pdflatex main, bibtex main, then pdflatex main twice.
+
+\documentclass[final,5p,times,twocolumn,authoryear]{elsarticle}
+% Single-column, double-spaced version for submission or review:
+% \documentclass[preprint,review,12pt,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, citecolor=blue, urlcolor=blue, linkcolor=blue]{hyperref}
+
+\graphicspath{{figures/}}
+
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+% ---------------------------------------------------------------------------
+% Results produced by scripts/analysis.R
+%   \pending{...}  a number that the analysis has not produced yet (orange)
+%   \verify{...}   a statement whose direction must be checked against the
+%                  final results (teal). After checking, set \claimsverifiedtrue
+%                  and every \verify{} prints as normal text.
+% ---------------------------------------------------------------------------
+\newif\ifresultsavailable
+\newif\ifclaimsverified
+\claimsverifiedtrue % all result-dependent statements checked against the analysis of 16 December 2026
+\newcommand{\pending}[1]{\textcolor{orange}{\textbf{[#1]}}}
+\newcommand{\verify}[1]{\ifclaimsverified#1\else\textcolor{teal}{#1}\fi}
+\input{results/placeholders}
+\InputIfFileExists{results/numbers}{}{}
+
+\newcommand{\resulttable}[1]{\IfFileExists{results/#1.tex}{\input{results/#1}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\pending{table produced by scripts/analysis.R}}}}}
+\newcommand{\resultfigure}[2]{\IfFileExists{figures/#1.pdf}{\includegraphics[width=#2]{#1.pdf}}%
+  {\IfFileExists{figures/#1.png}{\includegraphics[width=#2]{#1.png}}%
+  {\fbox{\parbox[c][4cm]{0.9\linewidth}{\centering\pending{figure produced by scripts/analysis.R}}}}}}
+
+\journal{Diagnostic and Prognostic Research}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Internal validation of penalised regression and machine-learning models for 30-day mortality after acute myocardial infarction}
+
+\author[uhasselt]{Jean Bosco Ishimwe\corref{cor1}}
+\author[cmu]{Diane Tuyizere}
+\author[cmu]{Felicien Ihirwe}
+\cortext[cor1]{Corresponding author.}
+
+\makeatletter
+\g@addto@macro\elsauthors{\par\vspace{5pt}{\footnotesize\hypersetup{urlcolor=black}%
+  \href{mailto:jeanbosco.ishimwe@student.uhasselt.be}{jeanbosco.ishimwe@student.uhasselt.be},\enspace
+  \href{mailto:dtuyizer@alumni.cmu.edu}{dtuyizer@alumni.cmu.edu},\enspace
+  \href{mailto:ifelicie@alumni.cmu.edu}{ifelicie@alumni.cmu.edu}}}
+\makeatother
+
+\affiliation[uhasselt]{organization={Data Science Institute, Hasselt University},
+            city={Hasselt},
+            country={Belgium}}
+
+\affiliation[cmu]{organization={Carnegie Mellon University},
+            city={Pittsburgh},
+            state={PA},
+            country={USA}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{keyword}
+Clinical prediction model \sep Acute myocardial infarction \sep Machine learning \sep Penalised regression \sep Internal validation \sep External validation \sep Calibration \sep GUSTO-I
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion}
+\FloatBarrier
+\input{sections/conclusion}
+\input{sections/backmatter}
+
+\input{sections/abbreviations}
+
+\appendix
+\input{sections/appendix}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

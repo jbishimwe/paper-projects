@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,graphicx,xcolor,listings,caption,float,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{gray}}
+\newcommand{\OLD}{../backup_2026-12-11/figures}
+\newcommand{\NEW}{../figures}
+\newcommand{\Rt}{R_t}
+\newcommand{\pair}[4]{% old file, new file, caption, width
+\begin{figure}[H]\centering
+\textbf{Before}\par\includegraphics[width=#4\textwidth]{\OLD/#1}\par\vspace{4pt}
+\textbf{After}\par\includegraphics[width=#4\textwidth]{\NEW/#2}
+\caption{#3}\end{figure}}
+
+\title{Corrections to the simulation figures and tables\\[4pt]\large What was wrong, how it was found, and what was changed}
+\author{}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+Eight of the 19 figures in the article, and both error tables, were replaced because the numbers behind them were wrong. All of them belong to the simulation study. There were three problems:
+
+\begin{enumerate}
+\item \textbf{A bug in the R code.} The reconstruction of daily cases applied the serial interval weights in reverse order. The equation in the article was correct; the code did not follow it.
+\item \textbf{A different serial interval in the COVID-19 figures.} The article states a mean of 5.0 days. The old figures fit a mean of about 2.7 days.
+\item \textbf{Error tables that could not be reproduced.} Most of their values matched neither the stated settings nor the old code.
+\end{enumerate}
+
+Correcting them changed one conclusion. The article no longer says that EpiLPS is more robust to reconstruction than EpiEstim in every scenario. The two are about equal in two scenarios out of three.
+
+\textbf{Still open:} seven figures based on the real Infectieradar data may contain the same bug and could not be recomputed, because the data files are not available. A test suggests that their $\Rt$ curves are hardly affected (Section~\ref{sec:open}).
+
+\section{Which figures were replaced}
+
+Figure numbers are those of the current article.
+
+\begin{center}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.3cm}l>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Figure & Content & Action & Reason\\
+\midrule
+1--2 & COVID-19 simulation: daily and weekly cases & Replaced & Wrong serial interval\\
+3, 4, 9 & COVID-19 simulation: reconstruction, $\Rt$, Monte Carlo & Replaced & Wrong serial interval and reversed weights\\
+5--6 & Influenza simulation: daily and weekly cases & Kept & Correct\\
+7, 8, 10 & Influenza simulation: reconstruction, $\Rt$, Monte Carlo & Replaced & Reversed weights\\
+11, 15 & Infectieradar: weekly counts & Kept & Raw counts, not affected by the bug\\
+12--14, 16--19 & Infectieradar: reconstruction, $\Rt$, sensitivity, comparison & Kept & \textbf{Could not be checked}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Problem 1: reversed weights in the code}
+
+\subsection*{What the method should do}
+
+To divide a weekly total over seven days, the method computes an expected number of cases for each day from the previous $K$ days:
+\[
+\mu_t=\sum_{s=1}^{K} I_{t-s}\,w_s .
+\]
+Here $w_1$ is the weight for yesterday, $w_2$ for the day before, and so on.
+
+\subsection*{What the code did}
+
+In R, \texttt{I\_hat[(t-K):(t-1)]} lists the previous days from the \emph{oldest} to the most recent, while \texttt{si} lists the weights from the \emph{most recent} day to the oldest. Multiplying them directly gives the oldest day the weight meant for yesterday. The weights must first be reversed.
+
+\begin{lstlisting}
+mu[t] <- sum(I_hat[(t - K):(t - 1)] * si)        # before: wrong order
+mu[t] <- sum(I_hat[(t - K):(t - 1)] * rev(si))   # after:  correct
+\end{lstlisting}
+
+This is line 160 of \texttt{run\_influenza\_analysis.R} in the public repository.
+
+\subsection*{How we know the old figure had this bug}
+
+The old influenza figures were made with random seed 123, which made it possible to recreate exactly the same epidemic. Its weekly totals were then passed through both versions of the code. The bar heights in the old reconstruction figure were measured from the image and compared with the results. Table~\ref{tab:proof} shows week 5 as an example.
+
+\begin{table}[H]\centering
+\caption{Reconstructed influenza cases in week 5. Over days 15--42, the old figure differs from the reversed version by 2 cases per day on average, and from the correct version by 49.}
+\label{tab:proof}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Day & 29 & 30 & 31 & 32 & 33 & 34 & 35\\
+\midrule
+Old figure (measured) & 86 & 137 & 177 & 220 & 271 & 314 & 300\\
+Code with reversed weights & 86 & 136 & 178 & 218 & 273 & 318 & 301\\
+Code with correct weights & 240 & 219 & 216 & 214 & 210 & 207 & 204\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With reversed weights, cases rise within the week although the epidemic is declining. This produced false jumps between weeks, and from them the oscillations in the old $\Rt$ curves.
+
+\subsection*{How much it mattered}
+
+In a separate check with 50 simulated epidemics per scenario, the correct order gave a smaller error in daily cases in all six settings (Table~\ref{tab:order}).
+
+\begin{table}[H]\centering
+\caption{Mean absolute error in daily cases after the first $K+7$ days, from a separate check. Values differ slightly from the final tables because other random epidemics were used.}
+\label{tab:order}
+\begin{tabular}{llrr}
+\toprule
+ & Scenario & Reversed (bug) & Correct\\
+\midrule
+COVID-19 & 1 Step-down & 3.8 & 3.0\\
+ & 2 Second wave & 29.7 & 16.0\\
+ & 3 Decline & 2.8 & 1.7\\
+\addlinespace
+Influenza A & 1 Step-down & 36.8 & 14.4\\
+ & 2 Second wave & 763.5 & 339.4\\
+ & 3 Decline & 36.6 & 7.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem 2: the serial interval in the COVID-19 figures}
+
+The article states a serial interval with mean 5.0 days, standard deviation 3.2 days and $K=20$. A short serial interval makes an epidemic grow faster, so the size of the peak shows whether the figure fits these values.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Step-down scenario & Peak (cases per day)\\
+\midrule
+Old single-run figure & about 800\\
+Stated settings, single run (seed 123) & 51\\
+Stated settings, highest of 3000 simulated epidemics & 128\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The old figure therefore cannot have been made with the stated values. A search over many serial intervals with seed 123 found the best match at a mean of about 2.7 days and a standard deviation of about 2.4 days. The difference from the old figure was then less than 2 cases per day on average. These values are estimates from the image, not settings read from a script.
+
+The figures were remade with the values in the text, because the text was taken as the reference.
+
+\section{Problem 3: the error tables}
+
+The old values are compared with the new ones in Table~\ref{tab:errors}. Apart from COVID-19 Scenario 1, the old errors in daily cases were not close to the values obtained with the stated settings. The old $\Rt$ errors were also too small for the differences visible in the old figures. The cause is not known, because the script that made the tables is not available.
+
+\begin{table}[H]\centering
+\caption{Old and new errors (mean over 50 simulated epidemics). ``Cases'' is the error in daily cases. ``EpiLPS'' and ``EpiEstim'' are the differences between $\Rt$ estimated from reconstructed and from true daily cases.}
+\label{tab:errors}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Cases} & \multicolumn{2}{c}{EpiLPS} & \multicolumn{2}{c}{EpiEstim}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & Scenario & Old & New & Old & New & Old & New\\
+\midrule
+COVID-19 & 1 Step-down & 3.35 & 3.04 & 0.024 & 0.088 & 0.035 & 0.083\\
+ & 2 Second wave & 35.73 & 17.78 & 0.057 & 0.143 & 0.090 & 0.146\\
+ & 3 Decline & 6.82 & 1.53 & 0.015 & 0.050 & 0.022 & 0.072\\
+\addlinespace
+Influenza A & 1 Step-down & 10.59 & 14.85 & 0.015 & 0.065 & 0.022 & 0.063\\
+ & 2 Second wave & 2338.28 & 336.34 & 0.044 & 0.110 & 0.089 & 0.105\\
+ & 3 Decline & 82.90 & 7.70 & 0.004 & 0.034 & 0.008 & 0.085\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How the new results were made}
+
+One script, \texttt{scripts/reproduce\_simulations.R}, now produces all simulation figures and both tables in a single run:
+
+\begin{itemize}
+\item serial intervals as stated in the article: 5.0/3.2 days with $K=20$ (COVID-19) and 2.8/1.3 days with $K=15$ (influenza A);
+\item 60 days, three $\Rt$ scenarios, 50 simulated epidemics per scenario, 200 iterations of the reconstruction;
+\item correct order of the weights;
+\item EpiLPS with MCMC (function \texttt{estimRmcmc}), as described in the article;
+\item the first $K+7$ days left out of the errors;
+\item seed 123 for the single-run figures, as in the original influenza figures.
+\end{itemize}
+
+No real data are needed. The software was R 4.6.2, EpiLPS 1.3.0 and EpiEstim 2.2.5. The results are saved in \texttt{figures\_new/}, so the figures can be restyled without running the simulations again.
+
+\section{What changed in the conclusions}
+
+\begin{enumerate}
+\item \textbf{EpiLPS and EpiEstim.} The article said that EpiLPS was less affected by the reconstruction in every setting, by a factor of 1.5 to 2. With corrected results, the two methods are about equal in Scenarios 1 and 2, and EpiLPS is better in Scenario 3. Compared with the true $\Rt$ in Scenario 2, EpiLPS was clearly closer: its error was 0.18 for COVID-19 and 0.14 for influenza A, against 0.43 and 0.31 for EpiEstim.
+\item \textbf{Second wave.} The false double peak is gone. It was caused by the reversed weights.
+\item \textbf{The first weeks.} For COVID-19, all cases of the third week are placed on day 21. This is a property of the method, not of the bug: days 1 to 20 have no complete history when $K=20$. It creates a large false peak in $\Rt$, so the first $K+7$ days must not be interpreted.
+\end{enumerate}
+
+The abstract, the simulation section and the discussion were updated to match. A sentence with the MCMC settings (5000 iterations, the first 2000 discarded) was added to the methods.
+
+\section{What is still open}
+\label{sec:open}
+
+\begin{enumerate}
+\item \textbf{Infectieradar figures 12--14 and 16--19.} They may have been made with the bug, and cannot be recomputed without \texttt{COV\_TS.csv} and \texttt{ILI\_TS.csv}. A test on 96 simulated series of similar length and size showed that the bug changes $\Rt$ by about 0.002 or less on average, and the largest difference within a series was typically about 0.01 or less. The five $\Rt$ figures are therefore unlikely to change visibly. The two daily reconstructions (Figures 12 and 16) may have cases on the wrong days within weeks. The article now states this as a limitation. The test is in \texttt{scripts/check\_weight\_order\_long\_series.R}.
+\item \textbf{The public code} still contains the bug. A corrected copy is in \texttt{scripts/run\_influenza\_analysis.R} and needs to be uploaded.
+\item \textbf{Date axes.} The Infectieradar figures run to about August 2026, after the analysis was completed in June 2026. The article now says that the dates are approximate and too late by at least six weeks. The true date of week 1 would settle this.
+\item \textbf{Weekly plots (Figures 11 and 15).} They show 52 weeks, although the series has 239, and the weekly counts are far larger than the reconstructed daily cases allow for a single season. The article now describes them as sums by week number over all seasons. This was inferred from the figures and should be confirmed.
+\item \textbf{The choice of 5.0 days.} It is longer than the pooled estimate of 3.2 days for Omicron (Madewell et al., 2023). The article states this as a limitation.
+\end{enumerate}
+
+\section{How to undo the changes}
+
+The article as it was before the corrections is in \texttt{backup\_2026-12-11/}: text, references, PDF and all 19 figures. To restore a figure, copy its old file back to \texttt{figures/} and delete the new PDF with the same name.
+
+\clearpage
+\section{Figures before and after}
+
+\pair{sim_covid_daily.jpg}{sim_covid_daily.pdf}{COVID-19, simulated daily cases (article Figure 1). The scale changes from about 800 to about 50 cases per day.}{0.78}
+\pair{sim_covid_weekly.jpg}{sim_covid_weekly.pdf}{COVID-19, weekly totals (article Figure 2). The highest week changes from about 3400 to 282 cases.}{0.78}
+\pair{sim_covid_reconstruction.jpg}{sim_covid_reconstruction.pdf}{COVID-19, true and reconstructed daily cases (article Figure 3). The bar on day 21 holds all cases of week 3. From day 22, the jumps between weeks are gone.}{0.78}
+\pair{sim_covid_rt.jpg}{sim_covid_rt.pdf}{COVID-19, estimated $\Rt$ (article Figure 4). The false peak around day 21 is larger, because all cases of week 3 fall on one day. Days 1--27 are not interpreted.}{0.66}
+\pair{sim_influenza_reconstruction.jpg}{sim_influenza_reconstruction.pdf}{Influenza A, true and reconstructed daily cases (article Figure 7). The epidemic is the same in both. After week 3, the corrected reconstruction follows the true cases closely.}{0.78}
+\pair{sim_influenza_rt.jpg}{sim_influenza_rt.pdf}{Influenza A, estimated $\Rt$ (article Figure 8). The oscillations after day 30 largely disappear.}{0.66}
+\pair{sim_covid_montecarlo.png}{sim_covid_montecarlo.pdf}{COVID-19, 50 simulated epidemics per scenario (article Figure 9).}{0.56}
+\pair{sim_influenza_montecarlo.jpg}{sim_influenza_montecarlo.pdf}{Influenza A, 50 simulated epidemics per scenario (article Figure 10). In Scenario 2, the false double peak around days 35--45 is gone.}{0.56}
+
+\end{document}
