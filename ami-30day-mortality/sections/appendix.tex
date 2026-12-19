@@ -16,23 +16,23 @@ Table~\ref{tab:hyper} lists the settings of the eight models and of the tuned tr
 
 \subsection{Bootstrap estimators in the case study}
 
-Table~\ref{tab:bootstrap} compares, for all eight models developed in the case-study cohort, the conventional, .632 and .632+ bootstrap estimates of the AUC with the cross-validated estimate and with the holdout AUC. For logistic regression, ridge, LASSO, LDA, naive Bayes and gradient boosting, the three bootstrap estimators were somewhat closer to the holdout AUC than the cross-validated estimate. For random forest, all three bootstrap estimates exceeded the holdout AUC, and for $k$-nearest neighbours, the conventional and .632 estimates exceeded it, whereas the .632+ estimate fell below it.
+Table~\ref{tab:bootstrap} compares, for all eight models developed in the case-study cohort, the conventional, .632 and .632+ bootstrap estimates of the AUC with the cross-validated estimate and with the reference AUC in the evaluation sample. For logistic regression, ridge, LASSO, LDA, naive Bayes and gradient boosting, the three bootstrap estimators were somewhat closer to the reference AUC than the cross-validated estimate. For random forest, all three bootstrap estimates exceeded the reference AUC, and for $k$-nearest neighbours, the conventional and .632 estimates exceeded it, whereas the .632+ estimate fell below it.
 
 \begin{table*}[!htbp]
 \centering
-\caption{Bootstrap estimators of the AUC with \NBoot{} bootstrap samples in the case-study cohort, compared with repeated 10-fold cross-validation (CV) and with the holdout AUC. Optimism: mean difference between the performance of the bootstrap models in their own bootstrap sample and in the original sample, Eq.~\eqref{eq:optimism}; .632 and .632+: Eqs.~\eqref{eq:b632} and \eqref{eq:b632plus}.}
+\caption{Bootstrap estimators of the AUC with \NBoot{} bootstrap samples in the case-study cohort, compared with repeated 10-fold cross-validation (CV) and with the AUC in the evaluation sample. Optimism: mean difference between the performance of the bootstrap models in their own bootstrap sample and in the original sample, Eq.~\eqref{eq:optimism}; .632 and .632+: Eqs.~\eqref{eq:b632} and \eqref{eq:b632plus}.}
 \label{tab:bootstrap}
 \small
 \resulttable{tab_bootstrap}
 \end{table*}
 
-\subsection{Classification performance in the holdout cohort}
+\subsection{Classification performance in the evaluation sample}
 
-Table~\ref{tab:classification} reports the sensitivity, specificity and positive and negative predictive values of the eight case-study models in the holdout cohort, at a threshold equal to the event rate of the development cohort and at a threshold of 10\%. Owing to the low event rate, the positive predictive values were low for all models, whereas the negative predictive values were high.
+Table~\ref{tab:classification} reports the sensitivity, specificity and positive and negative predictive values of the eight case-study models in the evaluation sample, at a threshold equal to the event rate of the development cohort and at a threshold of 10\%. Owing to the low event rate, the positive predictive values were low for all models, whereas the negative predictive values were high.
 
 \begin{table*}[!htbp]
 \centering
-\caption{Classification performance of the models developed in the case-study cohort, in the holdout cohort, at two threshold probabilities. Sens.: sensitivity; Spec.: specificity; PPV and NPV: positive and negative predictive value.}
+\caption{Classification performance of the models developed in the case-study cohort, in the evaluation sample, at two threshold probabilities. Sens.: sensitivity; Spec.: specificity; PPV and NPV: positive and negative predictive value.}
 \label{tab:classification}
 \small
 \resulttable{tab_classification}
@@ -40,11 +40,11 @@ Table~\ref{tab:classification} reports the sensitivity, specificity and positive
 
 \subsection{Learning curves and paired differences}
 
-Table~\ref{tab:learning} lists the median holdout AUC and calibration slope that underlie the learning curves in Fig.~\ref{fig:learning}, and Table~\ref{tab:paireddiff} reports the paired differences in holdout AUC between each model and the LASSO model developed in the same samples.
+Table~\ref{tab:learning} lists the median AUC and calibration slope in the evaluation sample that underlie the learning curves in Fig.~\ref{fig:learning}, and Table~\ref{tab:paireddiff} reports the paired differences in AUC between each model and the LASSO model developed in the same samples.
 
 \begin{table*}[!htbp]
 \centering
-\caption{Median holdout AUC and calibration slope of the models developed in \SimReps{} random development samples of each size $n$.}
+\caption{Median AUC and calibration slope in the evaluation sample of the models developed in \SimReps{} random development samples of each size $n$.}
 \label{tab:learning}
 \small
 \resulttable{tab_learning}
@@ -52,7 +52,7 @@ Table~\ref{tab:learning} lists the median holdout AUC and calibration slope that
 
 \begin{table*}[!htbp]
 \centering
-\caption{Paired differences in holdout AUC between each model and the LASSO model developed in the same development sample, across \SimReps{} samples of each size $n$: mean difference with its Monte Carlo standard error, and percentage of samples in which the model exceeded the LASSO by more than \DeltaAUC.}
+\caption{Paired differences in AUC in the evaluation sample between each model and the LASSO model developed in the same development sample, across \SimReps{} samples of each size $n$: mean difference with its Monte Carlo standard error, and percentage of samples in which the model exceeded the LASSO by more than \DeltaAUC.}
 \label{tab:paireddiff}
 \footnotesize
 \resizebox{\textwidth}{!}{\resulttable{tab_paired_learning}}
@@ -60,11 +60,11 @@ Table~\ref{tab:learning} lists the median holdout AUC and calibration slope that
 
 \subsection{Plasmode simulation}
 
-Table~\ref{tab:plasmode} lists the median holdout AUC in the plasmode simulation that underlies Fig.~\ref{fig:plasmode}, together with the AUC of the true risk under each data-generating mechanism.
+Table~\ref{tab:plasmode} lists, for the plasmode simulation, the median AUC in the evaluation sample that underlies Fig.~\ref{fig:plasmode}, together with the AUC of the true risk under each data-generating mechanism.
 
 \begin{table*}[!htbp]
 \centering
-\caption{Plasmode simulation: median holdout AUC of models developed in \PlasReps{} development samples of each size $n$, with outcomes generated from three known risk models.}
+\caption{Plasmode simulation: median AUC in the evaluation sample of models developed in \PlasReps{} development samples of each size $n$, with outcomes generated from three known risk models.}
 \label{tab:plasmode}
 \small
 \resulttable{tab_plasmode}

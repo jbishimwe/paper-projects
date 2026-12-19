@@ -40,7 +40,7 @@ TUNE_SIZES <- c(800L, 3200L)              # sizes for the tuning sensitivity ana
 PLAS_SIZES <- c(400L, 800L, 1600L, 3200L, 6400L)
 IV_MODELS <- c("LR", "LASSO", "KNN", "RF", "GBM")
 DELTA     <- 0.02                         # smallest practically meaningful AUC difference
-B_HOLD    <- 1000L                        # bootstrap samples of the holdout cohort (CIs)
+B_HOLD    <- 1000L                        # bootstrap samples of the evaluation sample (CIs)
 CORES     <- if (.Platform$OS.type == "unix") max(1L, min(12L, detectCores() - 1L)) else 1L
 SEED      <- 20260105L
 
@@ -110,7 +110,7 @@ flow <- list(n_all = nrow(dat_all), ev_all = sum(dat_all$y),
              n_trunc_pulse = sum(g$pulse < 30 | g$pulse > 200),
              n_regions = length(unique(g$regl)))
 
-# holdout cohort: stratified random half of the trial; development pool: the other half
+# evaluation sample: stratified random half of the trial; development pool: the other half
 set.seed(SEED)
 val_idx <- unlist(lapply(split(seq_len(nrow(dat_all)), dat_all$y),
                          function(ix) sample(ix, round(length(ix) / 2))))
@@ -123,7 +123,7 @@ n <- nrow(dat); y <- dat$y
 flow$n_val <- nrow(val); flow$ev_val <- sum(yv)
 flow$n_pool <- nrow(pool); flow$ev_pool <- sum(pool$y)
 flow$n_dev <- n; flow$ev_dev <- sum(y)
-cat("Trial:", flow$n_all, "patients,", flow$ev_all, "deaths | holdout:", flow$n_val,
+cat("Trial:", flow$n_all, "patients,", flow$ev_all, "deaths | evaluation sample:", flow$n_val,
     "/", flow$ev_val, "| development cohort:", n, "/", sum(y), "\n")
 
 # -----------------------------------------------------------------------------
@@ -286,7 +286,7 @@ strat_folds <- function(yy, k = 10) {
 }
 
 # -----------------------------------------------------------------------------
-# 5. Case study: final models, apparent and holdout performance
+# 5. Case study: final models, apparent performance and performance in the evaluation sample
 # -----------------------------------------------------------------------------
 set.seed(SEED + 1)
 final_fits <- lapply(setNames(model_names, model_names), safe_fit, d = dat)
@@ -301,7 +301,7 @@ p_ext_t  <- sapply(tuned_fits, function(f) f(val))
 external_t <- t(apply(p_ext_t, 2, function(p) perf(yv, p)))
 apparent_t <- t(sapply(tuned_fits, function(f) perf(y, f(dat))))
 
-# paired comparisons in the holdout cohort: bootstrap over holdout patients
+# paired comparisons in the evaluation sample: bootstrap over its patients
 set.seed(SEED + 3)
 hb <- sapply(seq_len(B_HOLD), function(b) {
   ix <- sample.int(length(yv), replace = TRUE)
@@ -392,7 +392,7 @@ cv_perf <- apply(sapply(seq_len(N_REP_CV), function(r)
   c(1, 2), mean, na.rm = TRUE)
 p_oof <- apply(oof_arr, c(1, 2), mean, na.rm = TRUE)
 
-# classification and decision curves in the holdout cohort
+# classification and decision curves in the evaluation sample
 classif <- function(yy, p, thr) {
   pr <- as.integer(p >= thr)
   c(Sens = mean(pr[yy == 1] == 1), Spec = mean(pr[yy == 0] == 0),
@@ -591,7 +591,7 @@ plas_diff <- plas %>% group_by(dgm, n, rep) %>% mutate(diff = AUC - AUC[model ==
 theme_set(theme_bw(base_size = 11))
 lab <- function(m) factor(model_labels[m], levels = model_labels[model_names])
 
-# (a) repeated split-sample AUC and slope, with CV and holdout values
+# (a) repeated split-sample AUC and slope, with CV and evaluation-sample values
 sp <- bind_rows(lapply(seq_len(dim(split_arr)[3]), function(s)
   data.frame(model = model_names, AUC = split_arr[, "AUC", s], Slope = split_arr[, "Slope", s])))
 ref <- data.frame(model = model_names, cvA = cv_perf[, "AUC"], exA = external[, "AUC"],
@@ -609,7 +609,7 @@ g2 <- ggplot(sp, aes(lab(model), Slope)) + geom_boxplot(outlier.size = 0.6) +
   theme(axis.text.y = element_blank())
 ggsave("figures/fig_split_variability.pdf", g1 + g2, width = 9, height = 4.2)
 
-# (b) calibration curves: cross-validated (development) and holdout
+# (b) calibration curves: cross-validated (development) and evaluation sample
 cal_curve <- function(yy, p, where) {
   grid <- seq(0.005, 0.5, length.out = 100)
   lo <- suppressWarnings(loess(yy ~ p, span = 0.75, degree = 1))
@@ -618,7 +618,7 @@ cal_curve <- function(yy, p, where) {
 }
 cal <- bind_rows(lapply(model_names, function(m) bind_rows(
   cbind(model = m, cal_curve(y, p_oof[, m], "Development cohort (cross-validation)")),
-  cbind(model = m, cal_curve(yv, p_ext[, m], "Holdout cohort")))))
+  cbind(model = m, cal_curve(yv, p_ext[, m], "Evaluation sample")))))
 g3 <- ggplot(cal, aes(p, obs, colour = where, linetype = where)) +
   geom_abline(linetype = 3, colour = "grey50") + geom_line(linewidth = 0.7) +
   facet_wrap(~ lab(model), nrow = 2) + coord_cartesian(xlim = c(0, 0.5), ylim = c(0, 0.5)) +
@@ -627,7 +627,7 @@ g3 <- ggplot(cal, aes(p, obs, colour = where, linetype = where)) +
   theme(legend.position = "bottom")
 ggsave("figures/fig_calibration.pdf", g3, width = 9, height = 5.4)
 
-# (c) decision curves in the holdout cohort
+# (c) decision curves in the evaluation sample
 dsel <- dca %>% filter(model %in% c("LR", "LASSO", "RF", "GBM", "Treat all", "Treat none")) %>%
   mutate(model = recode(model, !!!as.list(model_labels)))
 g4 <- ggplot(dsel, aes(thr, nb, colour = model, linetype = model)) + geom_line(linewidth = 0.7) +
@@ -637,7 +637,7 @@ g4 <- ggplot(dsel, aes(thr, nb, colour = model, linetype = model)) + geom_line(l
   guides(colour = guide_legend(nrow = 3), linetype = guide_legend(nrow = 3))
 ggsave("figures/fig_dca.pdf", g4, width = 3.6, height = 3.6)
 
-# (d) ROC curves in the holdout cohort (1000 thresholds)
+# (d) ROC curves in the evaluation sample (1000 thresholds)
 roc_df <- bind_rows(lapply(model_names, function(m) {
   th <- unique(quantile(p_ext[, m], seq(0, 1, length.out = 1000), names = FALSE))
   data.frame(model = m, fpr = c(1, sapply(th, function(t) mean(p_ext[yv == 0, m] >= t)), 0),
@@ -676,17 +676,17 @@ g6b <- ggplot(sel_n_sum %>% mutate(var = factor(var_labels[var], levels = ord_va
   theme(legend.position = "bottom")
 ggsave("figures/fig_selection_n.pdf", g6b, width = 3.6, height = 4.6)
 
-# (g) learning curves in the holdout cohort
+# (g) learning curves in the evaluation sample
 lcp <- lc_sum %>% mutate(model = lab(model))
 g8a <- ggplot(lcp, aes(n, AUC_med, colour = model, shape = model)) +
   geom_line() + geom_point(size = 1.6) +
   scale_x_continuous(trans = "log2", breaks = SIM_SIZES) + scale_shape_manual(values = 0:7) +
-  labs(x = "Size of the development sample", y = "Holdout AUC (median)", colour = NULL, shape = NULL)
+  labs(x = "Size of the development sample", y = "AUC (median)", colour = NULL, shape = NULL)
 g8b <- ggplot(lcp, aes(n, Slope_med, colour = model, shape = model)) +
   geom_hline(yintercept = 1, linetype = 2) + geom_line() + geom_point(size = 1.6) +
   scale_x_continuous(trans = "log2", breaks = SIM_SIZES) + scale_shape_manual(values = 0:7) +
   coord_cartesian(ylim = c(0, 1.5)) +
-  labs(x = "Size of the development sample", y = "Holdout calibration slope (median)", colour = NULL, shape = NULL)
+  labs(x = "Size of the development sample", y = "Calibration slope (median)", colour = NULL, shape = NULL)
 ggsave("figures/fig_learning.pdf", (g8a + g8b) + plot_layout(guides = "collect") &
          theme(legend.position = "bottom"), width = 9, height = 4.6)
 
@@ -713,7 +713,7 @@ g10 <- ggplot(psp, aes(n, AUC_med, colour = model, shape = model)) +
   geom_hline(data = truth_df, aes(yintercept = auc), linetype = 2, colour = "grey40") +
   geom_line() + geom_point(size = 1.6) + facet_wrap(~ dgm) +
   scale_x_continuous(trans = "log2", breaks = PLAS_SIZES) + scale_shape_manual(values = 0:7) +
-  labs(x = "Size of the development sample", y = "Holdout AUC (median)", colour = NULL, shape = NULL) +
+  labs(x = "Size of the development sample", y = "AUC (median)", colour = NULL, shape = NULL) +
   theme(legend.position = "bottom")
 ggsave("figures/fig_plasmode.pdf", g10, width = 9, height = 4.2)
 
@@ -901,7 +901,7 @@ writeLines(c("\\begin{tabular}{lll}", "\\toprule", "Predictor & Definition & Typ
   sapply(pred_rows, function(r) sprintf("%s & %s & %s \\\\", var_labels[[r[1]]], r[2], r[3])),
   "\\bottomrule", "\\end{tabular}"), "results/tab_predictors.tex")
 
-# Table: characteristics of the development and holdout cohorts
+# Table: characteristics of the development cohort and the evaluation sample
 desc_row <- function(v) {
   s_cont <- function(z) sprintf("%s (%s--%s)", f1(median(z)), f1(quantile(z, .25)), f1(quantile(z, .75)))
   s_bin  <- function(z, l) sprintf("%s (%s)", big(sum(z == l)), f1(100 * mean(z == l)))
@@ -914,17 +914,17 @@ desc_row <- function(v) {
     sapply(lev, function(l) sprintf("\\quad %s & %s & %s \\\\", l, s_bin(dat[[v]], l), s_bin(val[[v]], l))))
 }
 tab1 <- c("\\begin{tabular}{lcc}", "\\toprule",
-  sprintf("Characteristic & Development cohort ($n=%s$) & Holdout cohort ($n=%s$) \\\\", bigm(n), bigm(nrow(val))),
+  sprintf("Characteristic & Development cohort ($n=%s$) & Evaluation sample ($n=%s$) \\\\", bigm(n), bigm(nrow(val))),
   "\\midrule",
   sprintf("30-day mortality, n (\\%%) & %s (%s) & %s (%s) \\\\", sum(y), f1(100 * prev), big(sum(yv)), f1(100 * prev_v)),
   unlist(lapply(predictors, desc_row)), "\\bottomrule", "\\end{tabular}")
 writeLines(gsub("III-IV", "III--IV", tab1, fixed = TRUE), "results/tab_descriptives.tex")
 
-# Table: internal and holdout performance (case study)
+# Table: internal and evaluation-sample performance (case study)
 tab2 <- c("\\begin{tabular}{lccccccccc}", "\\toprule",
   "& \\multicolumn{3}{c}{AUC} & \\multicolumn{2}{c}{Calibration slope} & \\multicolumn{2}{c}{CITL} & \\multicolumn{2}{c}{Scaled Brier} \\\\",
   "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-10}",
-  "Model & Apparent & CV & Holdout & CV & Holdout & CV & Holdout & CV & Holdout \\\\", "\\midrule",
+  "Model & Apparent & CV & Evaluation & CV & Evaluation & CV & Evaluation & CV & Evaluation \\\\", "\\midrule",
   sapply(model_names, function(m) sprintf("%s & %s & %s & %s & %s & %s & %s & %s & %s & %s \\\\",
     model_labels[[m]], f3(apparent[m, "AUC"]), f3(cv_perf[m, "AUC"]), f3(external[m, "AUC"]),
     f2(cv_perf[m, "Slope"]), f2(external[m, "Slope"]), f2(cv_perf[m, "CITL"]), f2(external[m, "CITL"]),
@@ -932,9 +932,9 @@ tab2 <- c("\\begin{tabular}{lccccccccc}", "\\toprule",
   "\\bottomrule", "\\end{tabular}")
 writeLines(minus_k(tab2), "results/tab_performance.tex")
 
-# Table: holdout AUC with 95% CI and paired differences with LASSO (case study)
+# Table: AUC in the evaluation sample with 95% CI and paired differences with LASSO (case study)
 tab11 <- c("\\begin{tabular}{lcc}", "\\toprule",
-  "Model & Holdout AUC (95\\% CI) & Difference from LASSO (95\\% CI) \\\\", "\\midrule",
+  "Model & AUC (95\\% CI) & Difference from LASSO (95\\% CI) \\\\", "\\midrule",
   sapply(model_names, function(m) sprintf("%s & %s (%s--%s) & %s \\\\", model_labels[[m]],
     f3(external[m, "AUC"]), f3(auc_ci[m, 1]), f3(auc_ci[m, 2]),
     if (m == "LASSO") "reference" else sprintf("%s (%s to %s)", f3(diff_pt[[m]]), f3(diff_ci[m, 1]), f3(diff_ci[m, 2])))),
@@ -995,9 +995,9 @@ writeLines(minus_k(tab9), "results/tab_internal_accuracy.tex")
 # Table (appendix): learning curves
 writeLines(minus_k(c("\\begin{tabular}{lcccccccc}", "\\toprule",
   paste("$n$ &", paste(sapply(model_names, function(m) model_labels[[m]]), collapse = " & "), "\\\\"), "\\midrule",
-  "\\multicolumn{9}{l}{\\emph{Median holdout AUC}} \\\\",
+  "\\multicolumn{9}{l}{\\emph{Median AUC}} \\\\",
   sapply(SIM_SIZES, function(s) paste(big(s), "&", paste(sapply(model_names, function(m) f3(lcv(s, m, "AUC_med"))), collapse = " & "), "\\\\")),
-  "\\midrule", "\\multicolumn{9}{l}{\\emph{Median holdout calibration slope}} \\\\",
+  "\\midrule", "\\multicolumn{9}{l}{\\emph{Median calibration slope}} \\\\",
   sapply(SIM_SIZES, function(s) paste(big(s), "&", paste(sapply(model_names, function(m) f2(lcv(s, m, "Slope_med"))), collapse = " & "), "\\\\")),
   "\\bottomrule", "\\end{tabular}")), "results/tab_learning.tex")
 
@@ -1005,7 +1005,7 @@ writeLines(minus_k(c("\\begin{tabular}{lcccccccc}", "\\toprule",
 pd_models <- c("LR", "Ridge", "LDA", "NB", "KNN", "RF", "GBM")
 writeLines(minus_k(c("\\begin{tabular}{lccccccc}", "\\toprule",
   paste("$n$ &", paste(sapply(pd_models, function(m) model_labels[[m]]), collapse = " & "), "\\\\"), "\\midrule",
-  sprintf("\\multicolumn{8}{l}{\\emph{Mean paired difference in holdout AUC from LASSO (Monte Carlo SE)}} \\\\"),
+  sprintf("\\multicolumn{8}{l}{\\emph{Mean paired difference in AUC from LASSO (Monte Carlo SE)}} \\\\"),
   sapply(SIM_SIZES, function(s) paste(big(s), "&", paste(sapply(pd_models, function(m)
     sprintf("%s (%s)", f3(pdv(s, m, "mean")), f3(pdv(s, m, "mcse")))), collapse = " & "), "\\\\")),
   "\\midrule", sprintf("\\multicolumn{8}{l}{\\emph{Percentage of development samples in which the model exceeded LASSO by more than %s}} \\\\", f2(DELTA)),
@@ -1017,7 +1017,7 @@ tm <- c("LASSO", "RF", "RFtuned", "GBM", "GBMtuned")
 writeLines(minus(c("\\begin{tabular}{lcccc}", "\\toprule",
   paste("& \\multicolumn{2}{c}{$n=", bigm(TUNE_SIZES[1]), "$} & \\multicolumn{2}{c}{$n=", bigm(TUNE_SIZES[2]), "$} \\\\", sep = ""),
   "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}",
-  "Model & Holdout AUC & Calibration slope & Holdout AUC & Calibration slope \\\\", "\\midrule",
+  "Model & AUC & Calibration slope & AUC & Calibration slope \\\\", "\\midrule",
   sapply(tm, function(m) sprintf("%s & %s & %s & %s & %s \\\\", model_labels[[m]],
     f3(tsv(TUNE_SIZES[1], m, "AUC_med")), f2(tsv(TUNE_SIZES[1], m, "Slope_med")),
     f3(tsv(TUNE_SIZES[2], m, "AUC_med")), f2(tsv(TUNE_SIZES[2], m, "Slope_med")))),
@@ -1054,16 +1054,16 @@ writeLines(c("\\begin{tabular}{llll}", "\\toprule",
           tuned_t$GBMtuned[["depth"]], tuned_t$GBMtuned[["shrink"]], tuned_t$GBMtuned[["trees"]]),
   "\\bottomrule", "\\end{tabular}"), "results/tab_hyperparameters.tex")
 
-# Table (appendix): bootstrap estimators versus CV and holdout performance (case study)
+# Table (appendix): bootstrap estimators versus CV and evaluation-sample performance (case study)
 writeLines(minus_k(c("\\begin{tabular}{lcccccccc}", "\\toprule",
   "& \\multicolumn{7}{c}{AUC} & \\\\", "\\cmidrule(lr){2-8}",
-  "Model & Apparent & Optimism & Bootstrap & .632 & .632+ & CV & Holdout \\\\", "\\midrule",
+  "Model & Apparent & Optimism & Bootstrap & .632 & .632+ & CV & Evaluation \\\\", "\\midrule",
   sapply(model_names, function(m) sprintf("%s & %s & %s & %s & %s & %s & %s & %s \\\\",
     model_labels[[m]], f3(apparent[m, "AUC"]), f3(optimism[m, "AUC"]), f3(corrected[m, "AUC"]),
     f3(b632[m, "p632"]), f3(b632[m, "p632plus"]), f3(cv_perf[m, "AUC"]), f3(external[m, "AUC"]))),
   "\\bottomrule", "\\end{tabular}")), "results/tab_bootstrap.tex")
 
-# Table (appendix): classification in the holdout cohort
+# Table (appendix): classification in the evaluation sample
 writeLines(minus_k(c("\\begin{tabular}{lcccccccc}", "\\toprule",
   sprintf("& \\multicolumn{4}{c}{Threshold %s (event rate)} & \\multicolumn{4}{c}{Threshold 10\\%%} \\\\", pc(prev)),
   "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}",

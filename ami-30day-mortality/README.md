@@ -33,7 +33,7 @@ and update it.
 
 ## Design
 
-- Holdout cohort: random half of the trial (20,416 patients), used only to
+- Evaluation sample: random half of the trial (20,416 patients), used only to
   estimate the out-of-sample performance of the models.
 - Case study: one development cohort of 800 patients drawn from the other half.
 - Resampling simulation: 350 development samples of 200 to 6,400 patients
