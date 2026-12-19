@@ -123,12 +123,11 @@ where $\theta_b^{\mathrm{boot}}$ is the performance of the $b$-th bootstrap mode
 \label{eq:b632}
 \end{equation}
 and the .632+ estimator increases the weight of the out-of-bag estimate according to the relative overfitting rate,
-\begin{equation}
-\hat{R} = \frac{\theta_{\mathrm{app}} - \theta'_{\mathrm{oob}}}{\theta_{\mathrm{app}} - \gamma}, \qquad
-w = \frac{0.632}{1-0.368\,\hat{R}}, \qquad
-\hat{\theta}_{.632+} = (1-w)\,\theta_{\mathrm{app}} + w\,\theta'_{\mathrm{oob}},
+\begin{align}
+\hat{R} &= \frac{\theta_{\mathrm{app}} - \theta'_{\mathrm{oob}}}{\theta_{\mathrm{app}} - \gamma}, \qquad w = \frac{0.632}{1-0.368\,\hat{R}}, \nonumber\\
+\hat{\theta}_{.632+} &= (1-w)\,\theta_{\mathrm{app}} + w\,\theta'_{\mathrm{oob}},
 \label{eq:b632plus}
-\end{equation}
+\end{align}
 where $\gamma=0.5$ is the AUC of a non-informative model, $\theta'_{\mathrm{oob}}=\max(\theta_{\mathrm{oob}},\gamma)$, and $\hat{R}$ is truncated to the interval $[0,1]$ \citep{efron1997}. We applied the three bootstrap estimators to all eight models and compared them with the cross-validated and holdout estimates.
 
 \paragraph{Repeated split-sample validation} To quantify the uncertainty associated with a single train--test split, the development cohort was randomly divided \NSplit{} times into a training set comprising 70\% and a test set comprising 30\% of the patients; given the observed event rate, a test set of this size contains approximately \SplitTestEvents{} deaths. For each split, all models were developed on the training set and evaluated on the test set. We report the 2.5th and 97.5th percentiles of the resulting AUCs and calibration slopes, as well as the number of splits in which each model achieved the highest test-set AUC.

@@ -1,16 +1,16 @@
 \begin{tabular}{lcccccccc}
 \toprule
-& \multicolumn{5}{c}{AUC} & \multicolumn{3}{c}{Calibration slope} \\
-\cmidrule(lr){2-6}\cmidrule(lr){7-9}
-Model & Apparent & Optimism & Bootstrap & CV & External & Bootstrap & CV & External \\
+& \multicolumn{7}{c}{AUC} & \\
+\cmidrule(lr){2-8}
+Model & Apparent & Optimism & Bootstrap & .632 & .632+ & CV & Holdout \\
 \midrule
-Logistic regression & 0.826 & 0.069 & 0.757 & 0.731 & 0.794 & 0.70 & 0.59 & 0.82 \\
-Ridge & 0.816 & 0.054 & 0.762 & 0.749 & 0.792 & 1.23 & 1.08 & 1.32 \\
-LASSO & 0.809 & 0.050 & 0.759 & 0.750 & 0.785 & 1.30 & 1.05 & 1.32 \\
-LDA & 0.821 & 0.060 & 0.761 & 0.738 & 0.795 & 0.64 & 0.51 & 0.74 \\
-Naive Bayes & 0.815 & 0.034 & 0.781 & 0.775 & 0.791 & 0.40 & 0.39 & 0.38 \\
-$k$-nearest neighbours & 0.999 & 0.157 & 0.842 & 0.625 & 0.648 & 3.22 & 0.21 & 0.23 \\
-Random forest & 1.000 & 0.072 & 0.928 & 0.758 & 0.780 & $-$229.91 & 0.77 & 0.86 \\
-Gradient boosting & 0.875 & 0.092 & 0.783 & 0.763 & 0.790 & 0.71 & 0.96 & 0.91 \\
+Logistic regression & 0.826 & 0.069 & 0.757 & 0.746 & 0.732 & 0.731 & 0.794 \\
+Ridge & 0.816 & 0.054 & 0.762 & 0.759 & 0.752 & 0.749 & 0.792 \\
+LASSO & 0.809 & 0.050 & 0.759 & 0.762 & 0.757 & 0.750 & 0.785 \\
+LDA & 0.821 & 0.060 & 0.761 & 0.751 & 0.741 & 0.738 & 0.795 \\
+Naive Bayes & 0.815 & 0.034 & 0.781 & 0.782 & 0.780 & 0.775 & 0.791 \\
+$k$-nearest neighbours & 0.999 & 0.157 & 0.842 & 0.729 & 0.605 & 0.625 & 0.648 \\
+Random forest & 1.000 & 0.072 & 0.928 & 0.840 & 0.804 & 0.758 & 0.780 \\
+Gradient boosting & 0.875 & 0.092 & 0.783 & 0.789 & 0.776 & 0.763 & 0.790 \\
 \bottomrule
 \end{tabular}

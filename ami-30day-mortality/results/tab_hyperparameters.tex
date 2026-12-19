@@ -10,5 +10,7 @@ Naive Bayes & -- & -- & Gaussian densities for continuous predictors \\
 $k$-nearest neighbours & $k$ (leave-one-out CV, $k \le 50$) & $k = 10$ & Optimal kernel, standardised predictors \\
 Random forest & -- & -- & 500 trees, minimum node size 10, $m_{\mathrm{try}} = 4$ \\
 Gradient boosting & Number of trees (5-fold CV, $\le 1000$) & 242 trees & Depth 2, learning rate 0.01, subsampling 0.5 \\
+Random forest (tuned) & $m_{\mathrm{try}} \in \{2,4,8\}$, node size $\in \{5,10,25,50\}$ (out-of-bag Brier) & $m_{\mathrm{try}}=4$, node size 25 & 500 trees \\
+Gradient boosting (tuned) & Depth $\in \{1,2,3\}$, learning rate $\in \{0.005,0.01,0.05\}$, trees (5-fold CV) & depth 1, rate 0.05, 108 trees & Subsampling 0.5, $\le 1500$ trees \\
 \bottomrule
 \end{tabular}

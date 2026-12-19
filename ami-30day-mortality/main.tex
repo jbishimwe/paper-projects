@@ -1,7 +1,8 @@
 % Text lives in sections/, figures in figures/, numbers and tables in results/.
 % Every number in the text comes from scripts/analysis.R, which writes
 % results/numbers.tex, results/tab_*.tex and figures/fig_*.pdf.
-% Build: pdflatex main, bibtex main, then pdflatex main twice.
+% Build: pdflatex main, bibtex main, then pdflatex main twice; then rename
+% main.pdf to Reliability_of_Internal_Validation_for_Clinical_Prediction_Models.pdf.
 
 \documentclass[final,5p,times,twocolumn,authoryear]{elsarticle}
 % Single-column, double-spaced version for submission or review:
@@ -39,6 +40,7 @@
 \newcommand{\verify}[1]{\ifclaimsverified#1\else\textcolor{teal}{#1}\fi}
 \input{results/placeholders}
 \InputIfFileExists{results/numbers}{}{}
+\InputIfFileExists{results/numbers_extra}{}{}
 
 \newcommand{\resulttable}[1]{\IfFileExists{results/#1.tex}{\input{results/#1}}%
   {\fbox{\parbox{0.9\linewidth}{\centering\pending{table produced by scripts/analysis.R}}}}}
@@ -52,7 +54,7 @@
 
 \begin{frontmatter}
 
-\title{Internal validation of penalised regression and machine-learning models for 30-day mortality after acute myocardial infarction}
+\title{Reliability of Internal Validation for Clinical Prediction Models: A Comparative Study of Penalised Regression and Machine Learning}
 
 \author[uhasselt]{Jean Bosco Ishimwe\corref{cor1}}
 \author[cmu]{Diane Tuyizere}
@@ -80,7 +82,7 @@
 \end{abstract}
 
 \begin{keyword}
-Clinical prediction model \sep Acute myocardial infarction \sep Machine learning \sep Penalised regression \sep Internal validation \sep External validation \sep Calibration \sep GUSTO-I
+Clinical prediction model \sep Acute myocardial infarction \sep Machine learning \sep Penalised regression \sep Internal validation \sep Bootstrap \sep Cross-validation \sep Calibration \sep GUSTO-I
 \end{keyword}
 
 \end{frontmatter}

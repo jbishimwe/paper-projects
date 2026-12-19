@@ -1,6 +1,7 @@
 # =============================================================================
-# Internal validation of penalised regression and machine-learning models for
-# 30-day mortality after acute myocardial infarction.
+# Reliability of Internal Validation for Clinical Prediction Models:
+# A Comparative Study of Penalised Regression and Machine Learning.
+# Case study: 30-day mortality after acute myocardial infarction.
 # Public GUSTO-I trial data (R package predtools).
 #
 # Produces every number, table and figure used in the manuscript:
@@ -727,7 +728,8 @@ big <- function(x) format(x, big.mark = ",")
 bigm <- function(x) gsub(",", "{,}", big(x), fixed = TRUE)   # for use inside $...$
 pc <- function(x) paste0(f1(100 * x), "\\%")
 pc0 <- function(x) paste0(formatC(100 * x, format = "f", digits = 0), "\\%")
-minus <- function(x) gsub("(^|[ &({])-([0-9])", "\\1$-$\\2", x)
+minus <- function(x) gsub("(^|[ &({])-([0-9])", "\\1$-$\\2",
+  gsub("(^|[ &({])-(0\\.0+)(?![0-9])", "\\1\\2", x, perl = TRUE))   # no sign on values that round to zero
 minus_k <- function(x) gsub("k-nearest", "$k$-nearest", minus(x), fixed = TRUE)
 and_join <- function(x) if (length(x) <= 1) x else paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
 num_word <- function(k) c("no", "one", "two", "three", "four", "five", "six", "seven", "eight",
@@ -1087,4 +1089,5 @@ saveRDS(list(flow = flow, pms = pms, exp_shrink = exp_shrink, apparent = apparen
              settings = list(B = B, N_SPLIT = N_SPLIT, SIM_REPS = SIM_REPS, IV_REPS = IV_REPS, B_IV = B_IV,
                              PLAS_REPS = PLAS_REPS, N_DEV = N_DEV, SIM_SIZES = SIM_SIZES, DELTA = DELTA)),
         "results/analysis_output.rds")
+source("scripts/postprocess.R")   # additional summaries from the saved results
 cat("Done in", format(round(difftime(Sys.time(), t_start, units = "mins"), 1)), "\n")
